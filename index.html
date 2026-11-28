@@ -3908,6 +3908,11 @@ const rimpDate=f=>{const m=String(f||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
 const rimpTeams=t=>{const s=String(t||"").trim();let p=s.split(/\s+vs\.?\s+|\s*#\s*|\s+-\s+/i);if(p.length<2)p=s.split(/\s*\/\s*/);return p.length>=2?[norm(p[0]),norm(p[p.length-1])]:null};
 const rimpTm=(x,t)=>{x=norm(x);return !!(t&&x&&(x===t||(t.length>=2&&x.includes(t))||(x.length>=2&&t.includes(x))))};
 const rimpPair=v=>{const m=String(v==null?"":v).match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:null};
+/* Aucun résultat pour un match à venir : détection et nettoyage */
+function resFuture(P,i){const al=(typeof alList==="function"?alList():[]).filter(a=>a.k===P.id+i&&/^\d{2}\/\d{2}\/\d{4}$/.test(a.d)).sort((x,y)=>(y.ts||0)-(x.ts||0))[0],d=(al?al.d:dateNum(P.date).txt).split("/"),t=new Date(+d[2],+d[1]-1,+d[0]),n=new Date();n.setHours(23,59,59,0);return t>n}
+function resPurgeFuture(){let n=0;const fut=k=>{const P=PROGS.find(P=>k.startsWith(P.id)&&/^\d+$/.test(k.slice(P.id.length))&&P.matchs[+k.slice(P.id.length)]);if(!P)return false;return resFuture(P,+k.slice(P.id.length))};
+[RESULTS,SETS,RES_EMB,SETS_EMB].forEach(o=>Object.keys(o).forEach(k=>{if(fut(k)){delete o[k];n++}}));
+if(n){try{saveRes();saveSets()}catch(_){}}return n}
 function rimpApply(rows,live){
 const R={n:0,ok:0,warn:[],bad:[]},items=[];
 rows.forEach((c,ri)=>{
@@ -3933,6 +3938,7 @@ else{const ok=all.filter(k=>!D||k.d<=dn(D)).sort((u,v)=>v.d-u.d);
 pick=all.length===1?all[0]:ok[0]||null;
 if(pick){hit=pick;sw=pick.sw;R.warn.push(lab+" : date du formulaire différente du programme ("+dateNum(pick.P.date).txt+"), rattaché par les équipes")}}}
 if(!hit){R.bad.push(lab+" : "+(cands.length?"équipes non reconnues":nd?"équipes absentes du programme, ou match déjà renseigné":"aucun match au programme à cette date"));return}
+if(resFuture(hit.P,hit.i)){R.warn.push(lab+" : match prévu le "+dateNum(hit.P.date).txt+" ("+hit.P.sous+"), pas encore joué : résultat ignoré");return}
 used.add(hit.P.id+hit.i);
 let S=[];for(let j=5;j<=9;j++){const q=rimpPair(c[j]);if(q&&q[0]!==q[1]&&(q[0]||q[1]))S.push(q)}
 let sc=rimpPair(c[4]);const wx=S.filter(q=>q[0]>q[1]).length,wy=S.filter(q=>q[1]>q[0]).length;
@@ -3958,8 +3964,9 @@ for(const x of sheetCsvUrls(u)){try{const r=await fetch(x,{cache:"no-store"});if
 throw new Error("lecture impossible")}
 const resUrl=()=>{let u="";try{u=localStorage.getItem("res-url")||""}catch(_){}return u||RES_SHEET};
 let RLBUSY=false;
+resPurgeFuture();
 async function resLive(){
-if(RLBUSY)return;RLBUSY=true;
+if(RLBUSY)return;RLBUSY=true;resPurgeFuture();
 try{rimpApply(await sheetRows(resUrl()),true)}catch(_){}
 finally{RLBUSY=false}}
 let RIMPBUSY=false;
