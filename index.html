@@ -521,6 +521,7 @@ body:not(.adm) :is(button[data-cdoc],button[data-pdf],button[data-cald],button[d
 <div class="cd"><h3>Ma fiche</h3><div id="me-h"></div><dl class="me-info" id="me-info"></dl><div class="imp" id="me-actions" style="margin-top:.8rem"><button class="btn" type="button" id="me-editb">Modifier mes informations</button></div><div id="me-edit"></div></div>
 <div id="me-al"></div>
 <div class="cd" id="me-feesc"><h3>Mes frais d’arbitrage</h3><p class="help" style="margin-top:0">Détail des frais de vos matchs (toutes fonctions) : déplacement (distance aller/retour × 1,20 DH) et frais de fonction selon votre grade.</p><div id="me-fees"></div></div>
+<div id="me-rec"></div>
 <div class="cd" id="me-resbox" hidden><h3>Résultats de mes matchs</h3><p class="help" style="margin-top:0">Vous avez arbitré ces matchs : saisissez le résultat et envoyez-le à la commission. Il sera affiché pour tous après validation de l’administrateur.</p><div id="me-reslist"></div></div>
 <div class="refs"><div><input id="dq" type="search" placeholder="Rechercher une ville" aria-label="Rechercher une ville"><nav id="dir-nav" aria-label="Villes"></nav></div><div class="cd"><h3 id="dir-t"></h3><ul id="dir-l"></ul></div></div>
 </section>
@@ -2531,6 +2532,7 @@ g("me-edit").innerHTML="";g("me-actions").hidden=false;
 {const fc=g("me-feesc");if(fc){fc.hidden=!!a._deleg;g("me-fees").innerHTML=a._deleg?"":meFeesHtml(a)}}
 {const md=myDesig(a);g("me-desig").innerHTML=md.length?`<ul class="rl2">${md.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="help" style="margin-top:0">Aucune désignation pour le moment.</p>'}
 {const ma=g("me-al");if(ma)ma.innerHTML=meAlBlock(a)}
+{const mr=g("me-rec");if(mr)mr.innerHTML=meRecBlock(a)}
 document.getElementById("notes-m").innerHTML=notesHtml("notes-"+(a._o||norm(a.cin)),"nm");
 if(!a.photo){try{a.photo=localStorage.getItem("ph-"+(a._o||norm(a.cin)))||""}catch(_){}}
 g("me-h").innerHTML=`<div class="pbox"><span class="pic">${a.photo?`<img src="${esc(a.photo)}" alt="Ma photo">`:`<span class="ph">${esc(((a.prenom||"?")[0]+(a.nom||"")[0]).toUpperCase())}</span>`}</span><div><div class="hello">Bonjour ${esc(a.prenom)} ${esc(a.nom)}</div><div class="st-row">${a.retire?'<span class="rtb big">Retiré</span>':`<span class="act${a.actif===false?" off":""}">● ${a.actif===false?"Inactif":"Actif"}</span>`}</div><label class="btn" for="me-ph">${a.photo?"Changer ma photo":"Ajouter ma photo"}</label><input id="me-ph" type="file" accept="image/*" class="vh"><p class="help">Photo JPG ou PNG, enregistrée sur cet appareil.</p></div></div>`;
@@ -4181,6 +4183,42 @@ await savePng(bl,nm+".pdf");
 say("✓ "+items.length*2+" reçus téléchargés ("+items.length+" match"+(items.length>1?"s":"")+")."+(nofee?" Attention : frais non renseignés pour "+nofee+" match"+(nofee>1?"s":"")+" (montant « — »). Saisissez-les dans la désignation des arbitres, puis régénérez.":""))}
 catch(_){say("La génération des reçus a échoué. Réessayez.")}
 finally{bt.disabled=false}});
+/* --- Reçus d'arbitrage remis au 1er arbitre du match : visibles et exportables en PDF depuis son profil --- */
+function myRecItems(a){
+if(!a||a._deleg)return [];
+const k=norm(a.nom+a.prenom),same=n=>norm(String(n).replace(/\(.*\)/,""))===k,o=[];
+PROGS.forEach(P=>P.matchs.forEach((mt,i)=>{const e=mt[4];if(e&&e.r1&&same(e.r1))o.push({P,i,tot:slotTotal(P,i)})}));
+return o.reverse();
+}
+function meRecBlock(a){
+const L=myRecItems(a);
+if(!L.length)return "";
+const ok=L.filter(x=>x.tot>0);
+const row=({P,i,tot})=>{const [h,x,y,v]=P.matchs[i];
+return '<div class="rcr"><div><b>'+esc(P.titre)+' · '+esc(P.sous)+' · Match '+esc(mno(P,i))+' : '+esc(x)+' – '+esc(y)+'</b><span class="help">'+esc(P.date)+(v?' · '+esc(v):'')+(tot>0?' · Montant par équipe : '+esc(fmtN(tot/2))+' DH':' · Frais pas encore renseignés : le reçu sera disponible dès leur saisie par la commission')+'</span></div><div class="rca">'+(tot>0?'<button class="btn" type="button" data-mrc="'+esc(P.id+':'+i)+'">Exporter le reçu (PDF)</button>':'')+'</div></div>'};
+return '<div class="cd mercx"><h3>Mes reçus d’arbitrage <span class="mealb">'+ok.length+'</span></h3><p class="help" style="margin-top:0">Vous êtes 1er arbitre sur ces matchs : le reçu de chaque match (une copie par équipe) est à votre disposition. Exportez-le en PDF, imprimez-le puis faites-le signer.</p>'
++(ok.length>1?'<div class="imp"><button class="btn alt" type="button" data-mrc="*">Exporter tous mes reçus ('+ok.length+' matchs)</button></div>':'')
++'<div id="me-rec-msg" class="help" role="status"></div>'+L.map(row).join("")+'</div>';
+}
+async function saveFileRef(blob,name){
+const u=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+document.addEventListener("click",async e=>{
+const bt=e.target.closest&&e.target.closest("button[data-mrc]");if(!bt)return;
+const msg=document.getElementById("me-rec-msg"),say=t=>{if(msg)msg.textContent=t};
+const mine=myRecItems(CURME).filter(x=>x.tot>0);
+const w=bt.dataset.mrc,items=w==="*"?mine:mine.filter(x=>x.P.id+":"+x.i===w);
+if(!items.length){say("Ce reçu n’est pas disponible pour votre profil.");return}
+bt.disabled=true;say("Préparation du PDF…");
+try{
+const bl=await rcPdf(items.map(({P,i})=>({P,i}))),f=items[0].P,nm=items.length===1?"Recu_"+calSlug(f.titre)+"_"+calSlug(f.sous)+"_Match"+mno(f,items[0].i):"Mes_recus_arbitrage";
+await saveFileRef(bl,nm+".pdf");
+say("✓ PDF téléchargé : "+nm+".pdf ("+items.length+" match"+(items.length>1?"s":"")+", une copie par équipe).");
+}catch(_){say("La génération du reçu a échoué. Réessayez.")}
+finally{bt.disabled=false}
+});
 /* --- Messages WhatsApp aux arbitres : le site prépare le message et ouvre WhatsApp (liens wa.me), l'admin envoie --- */
 const WA_URL="https://1973-ahmed.github.io/cca-vb/",WA_SIG="Commission d’arbitrage — FRMVB";
 const WA_DEF="Bonjour {prenom},\n\nNouveauté sur la plateforme CCA-VB e-Ref Assist :\n• …\n\nÀ consulter ici : "+WA_URL+"\n\n"+WA_SIG;
