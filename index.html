@@ -1568,7 +1568,7 @@ const lg=lgOf(P),dames=P.cls==="dames"||/d$/.test(lg),th=PP_TH[lg]||PP_TH[dames?
 const n=P.bar?barN(P):weekNum(P),rw=P.bar?"مباراة السد":(exc?"الدورة ":"الجولة ")+(AR_ORD[n]||n),base=AR_TITLES[lg]||P.titre;
 const groups=P.grp?P.grp.map((g,gi)=>({gi,idx:P.matchs.map((_,i)=>i).filter(i=>Math.floor(i/(P.matchs.length/P.grp.length))===gi)})):[{gi:-1,idx:P.matchs.map((_,i)=>i)}];
 groups.forEach(G=>{
-out.push({th,dna:exc,date:arDate(P.date),round:rw,title:base+" – "+(G.gi>=0?(AR_GRP[G.gi]||P.grp[G.gi]):rw),tag:G.gi>=0?(AR_GRP[G.gi]||P.grp[G.gi]):(dames?"سيدات":"رجال"),
+out.push({th,dna:exc,elb:exc||lg==="1h"||lg==="1d",date:arDate(P.date),round:rw,title:base+" – "+(G.gi>=0?(AR_GRP[G.gi]||P.grp[G.gi]):rw),tag:G.gi>=0?(AR_GRP[G.gi]||P.grp[G.gi]):(dames?"سيدات":"رجال"),
 m:G.idx.map(i=>{const [h,a,b,v]=P.matchs[i],num=pad(mno(P,i),!!P.grp);return{time:String(h||""),a:{code:a,ar:(dames&&AR_TEAMS_D[a])||AR_TEAMS[a]||a},b:{code:b,ar:(dames&&AR_TEAMS_D[b])||AR_TEAMS[b]||b},label:P.bar?"مباراة السد – "+num:rw+" – المباراة "+num,venue:arVenue(v)}})});
 });
 });
@@ -1635,7 +1635,7 @@ c.fillStyle="#ffffff";ppRR(c,36,fy,852,129,4);c.fill();c.strokeStyle="#dcdce2";c
 ppT(c,"لجنة تنظيم المنافسات",845,fy+45,21,700,"#1b1b2b","right","rtl");
 ppT(c,"رضوان الحداد",789,fy+84,16,400,"#555555","right","rtl");
 ppT(c,pg.dna?"المديرية الوطنية للتحكيم":"اللجنة المركزية للتحكيم",283,fy+45,21,700,"#1b1b2b","right","rtl");
-ppT(c,pg.dna?"مولاي علي الباز":"عبد الوهاب بلقايد",259,fy+84,16,400,"#555555","right","rtl");
+ppT(c,pg.elb?"مولاي علي الباز":"عبد الوهاب بلقايد",259,fy+84,16,400,"#555555","right","rtl");
 if(stamp)c.drawImage(stamp,412,fy+22,100,73);
 /* notes */
 const ny=fy+142;
