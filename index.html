@@ -782,7 +782,7 @@ const ew=()=>{const c=curWeek();if(c!==100)return c;const r=weeksList().filter(n
 const isBarView=()=>CSEL==="bar";
 const inComp=P=>isBarView()?(!!P.bar&&barN(P)===ew()):(!P.bar&&weekNum(P)===ew()&&lgOf(P)===curComp());
 function compBar(){const bv=isBarView();return `<div class="wkbar compbar" role="group" aria-label="Choisir la compétition">${COMPS.map(c=>`<button type="button" class="wkchip${!bv&&c.lg===curComp()?" on":""}" data-csel="${c.lg}" aria-pressed="${!bv&&c.lg===curComp()}">${c.titre}</button>`).join("")}<button type="button" class="wkchip${bv?" on":""}" data-csel="bar" aria-pressed="${bv}">Barrage</button></div>`}
-function pdfButtons(){const seen=[];PROGS.filter(inComp).forEach(P=>{if(!seen.some(x=>x.lg===lgOf(P)))seen.push({lg:lgOf(P),titre:P.titre})});return seen.map(x=>`<button class="btn alt" type="button" data-pdf="${x.lg}" data-det="1">Export PDF avec détail — ${x.titre}</button><button class="btn alt" type="button" data-pdf="${x.lg}" data-det="0">Export PDF sans détail — ${x.titre}</button>`).join("")}
+function pdfButtons(){const seen=[];PROGS.filter(inComp).forEach(P=>{if(!seen.some(x=>x.lg===lgOf(P)))seen.push({lg:lgOf(P),titre:P.titre})});return seen.map(x=>`<button class="btn alt" type="button" data-pdf="${x.lg}" data-det="1">Export PDF avec détail — ${x.titre}</button><button class="btn alt" type="button" data-pdf="${x.lg}" data-det="0">Export PDF sans détail — ${x.titre}</button><button class="btn alt" type="button" data-pdf="${x.lg}" data-det="2">Export PDF totaux seulement — ${x.titre}</button>`).join("")}
 function isAdmin(){try{return !(typeof ADMENC!=="undefined"&&ADMENC)||!!ADMKEY}catch(_){return false}}
 function weekBar(prog){const w=weeksList().filter(n=>n<100),cw=ew();return `<div class="wkbar" role="group" aria-label="Choisir la semaine">${w.map(n=>`<button type="button" class="wkchip${n===cw?" on":""}" data-wsel="${n}" aria-pressed="${n===cw}">Week ${n}</button>`).join("")}</div>`}
 /* Logos des équipes (extraits des fichiers Résultats Excellence J1 Hommes et Calendrier Excellence Dames J1) */
@@ -3785,7 +3785,7 @@ c.font="700 9px "+FL;if(PDFDET){c.fillText(fmtN(tot/2),(b[4+rc]+b[5+rc])/2,y+h2-
 SL.forEach((s,j)=>{
 const cx=(b[3+j]+b[4+j])/2,w=b[4+j]-b[3+j]-6,nm=dName(P,m,s).toUpperCase(),fe=feeOf(k,s);
 if(nm){c.fillStyle="#333";fit(nm,w,8.5,"700");c.fillText(nm,cx,y+h2-7.8)}
-if(fe&&PDFDET){c.fillStyle="#555";c.font="400 8.5px "+FL;c.fillText(String(fe),cx,y+BH-7.8)}
+if(fe&&PDFFEE){c.fillStyle="#555";c.font="400 8.5px "+FL;c.fillText(String(fe),cx,y+BH-7.8)}
 });
 });
 const bot=T0+HH+Math.max(ch.length,1)*BH;
@@ -3826,7 +3826,7 @@ const W=595.28,H=841.89,X0=30,X1=565,FL="Lato,'Segoe UI',Arial,sans-serif",dm=P.
 const TH=dm?{dark:"#591a00",acc:"#ff4401",tint:"#ffede5",grid:"#f0c9b8"}:{dark:"#14284b",acc:"#2423d0",tint:"#e8f0fa",grid:"#c9d3e6"};
 const used=s=>P.matchs.some((_,m)=>dName(P,m,s)||feeOf(P.id+m,s));
 const SL=["r1","r2","mq"].concat(dm?["jl1","jl2"].filter(used):["jl1","jl2"].concat(["jl3","jl4"].filter(used))),rc=SL.length;
-const wM=42,wV=54,wR=56,wT=det?44:0,wP=det?54:0,wRole=(X1-X0-wM-wV-wR-wT-wP)/rc;
+const tots=det!==false,fees=det===true||det===undefined,wM=42,wV=54,wR=56,wT=tots?44:0,wP=tots?54:0,wRole=(X1-X0-wM-wV-wR-wT-wP)/rc;
 const b=[X0];for(const w of [wM,wV,wR])b.push(b[b.length-1]+w);for(let i=0;i<rc;i++)b.push(b[b.length-1]+wRole);
 const bR=b[3+rc],bT=bR+wT,bP=bT+wP;
 const fit=(t,w,size,wt)=>{let z=size;for(;z>5.5;z-=.25){c.font=wt+" "+z+"px "+FL;if(c.measureText(t).width<=w)break}};
@@ -3853,23 +3853,23 @@ c.fillStyle="#fff";c.textAlign="center";c.font="700 8.5px "+FL;
 const hd=(t,l,r)=>c.fillText(t,(l+r)/2,T0+16.4);
 hd("Match N°",b[0],b[1]);hd("Ville",b[1],b[2]);hd("Rencontre",b[2],b[3]);hd("1° arbitre",b[3],b[4]);hd("2° arbitre",b[4],b[5]);hd("Marqueur",b[5],b[6]);
 if(rc>3)hd("Juges de ligne",b[6],bR);
-if(det){hd("Total",bR,bT);hd("Par équipe",bT,bP)}
+if(tots){hd("Total",bR,bT);hd("Par équipe",bT,bP)}
 ms.forEach((m,i)=>{
 const yy=T0+HH+i*BH,k=P.id+m,[hh,ta,tb,lieu]=P.matchs[m],tot=slotTotal(P,m);
-c.fillStyle=TH.tint;c.fillRect(b[2],yy+h2,bR-b[2],h2);if(det)c.fillRect(bT,yy+h2,bP-bT,h2);
-c.strokeStyle=TH.grid;c.lineWidth=.5;c.beginPath();c.moveTo(b[2],yy+h2);c.lineTo(bR,yy+h2);if(det){c.moveTo(bT,yy+h2);c.lineTo(bP,yy+h2)}c.stroke();
+c.fillStyle=TH.tint;c.fillRect(b[2],yy+h2,bR-b[2],h2);if(tots)c.fillRect(bT,yy+h2,bP-bT,h2);
+c.strokeStyle=TH.grid;c.lineWidth=.5;c.beginPath();c.moveTo(b[2],yy+h2);c.lineTo(bR,yy+h2);if(tots){c.moveTo(bT,yy+h2);c.lineTo(bP,yy+h2)}c.stroke();
 c.strokeStyle=TH.dark;c.lineWidth=1.1;c.beginPath();c.moveTo(X0,yy+BH);c.lineTo(bP,yy+BH);c.stroke();
 c.textAlign="center";c.fillStyle=TH.acc;c.font="700 10px "+FL;c.fillText(String(mno(P,m)),(b[0]+b[1])/2,yy+h2+3.6);
 const vil=String(DVILLE[k]||DVILLE_EMB[k]||String(lieu).split("·")[0]).trim();c.fillStyle="#222";fit(vil,wV-6,9,"700");c.fillText(vil,(b[1]+b[2])/2,yy+h2+3.4);
-if(det){c.fillStyle="#222";c.font="700 9.5px "+FL;c.fillText(fmtN(tot),(bR+bT)/2,yy+h2+3.6);c.fillText(fmtN(tot/2),(bT+bP)/2,yy+h2-7);c.fillText(fmtN(tot/2),(bT+bP)/2,yy+BH-7)}
+if(tots){c.fillStyle="#222";c.font="700 9.5px "+FL;c.fillText(fmtN(tot),(bR+bT)/2,yy+h2+3.6);c.fillText(fmtN(tot/2),(bT+bP)/2,yy+h2-7);c.fillText(fmtN(tot/2),(bT+bP)/2,yy+BH-7)}
 c.textAlign="left";c.fillStyle=TH.dark;fit(ta,wR-6,9.5,"700");c.fillText(ta,b[2]+6,yy+h2-7);fit(tb,wR-6,9.5,"700");c.fillText(tb,b[2]+6,yy+BH-7);
 c.textAlign="center";
 SL.forEach((sl,j)=>{const cx=(b[3+j]+b[4+j])/2,w=b[4+j]-b[3+j]-5,nm=dName(P,m,sl).toUpperCase(),fe=feeOf(k,sl);
 if(nm){c.fillStyle="#222";fit(nm,w,8,"700");c.fillText(nm,cx,yy+h2-7)}
-if(det&&fe){c.fillStyle="#444";c.font="400 8.5px "+FL;c.fillText(String(fe),cx,yy+BH-7)}});
+if(fees&&fe){c.fillStyle="#444";c.font="400 8.5px "+FL;c.fillText(String(fe),cx,yy+BH-7)}});
 });
 c.strokeStyle=TH.grid;c.lineWidth=.5;c.beginPath();
-const vx=[b[1],b[2],b[3]];for(let j=1;j<rc;j++)vx.push(b[3+j]);vx.push(bR);if(det)vx.push(bT);
+const vx=[b[1],b[2],b[3]];for(let j=1;j<rc;j++)vx.push(b[3+j]);vx.push(bR);if(tots)vx.push(bT);
 vx.forEach(x=>{c.moveTo(x,T0+HH);c.lineTo(x,bot)});c.stroke();
 c.strokeStyle=TH.dark;c.lineWidth=1.1;c.strokeRect(X0,T0,bP-X0,bot-T0);
 y=bot+7;
@@ -3889,23 +3889,23 @@ const S=2.5,W=595.28,H=841.89,cvs=[];
 ps.forEach(P=>{const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);const c=cv.getContext("2d");c.scale(S,S);drawProgFrais(c,P,cvs.length+1,det,logo,stamp);cvs.push(cv)});
 return pdfFromCanvases(cvs,W,H);
 }
-let PDFDET=true;
+let PDFDET=true,PDFFEE=true;
 async function desigPdf(L,det){
 const ps=PROGS.filter(P=>lgOf(P)===L&&inWeek(P)&&!!P.bar===isBarView());if(!ps.length)return null;
-if(L==="1h"||L==="1d")return progFraisPdf(ps,det!==false);
+if(L==="1h"||L==="1d")return progFraisPdf(ps,det);
 const dm=ps[0].cls==="dames",TH=dm?{main:"#5b1a4e",dark:"#3a0f33",tint:"#f4eaf2"}:{main:"#1f5fa8",dark:"#14284b",tint:"#e8f0fa"};
 const logo=await imgOf(LOGO),stamp=await imgOf(STAMP);
 try{await document.fonts.load("700 12px Lato");await document.fonts.load("400 12px Lato");await document.fonts.load("700 12px Amiri")}catch(_){}
 const S=2.5,W=841.89,H=595.28,cvs=[];
-PDFDET=det!==false;
+PDFDET=det!==false;PDFFEE=det!==false&&det!=="tot";
 ps.forEach(P=>{
 const idx=P.matchs.map((_,i)=>i),chunks=[];for(let i=0;i<idx.length;i+=5)chunks.push(idx.slice(i,i+5));if(!chunks.length)chunks.push([]);
 chunks.forEach(ch=>{const cv=document.createElement("canvas");cv.width=Math.round(W*S);cv.height=Math.round(H*S);const c=cv.getContext("2d");c.scale(S,S);drawDesigPage(c,P,ch,cvs.length+1,TH,dm,logo,stamp);cvs.push(cv)});
 });
-PDFDET=true;
+PDFDET=true;PDFFEE=true;
 return pdfFromCanvases(cvs,W,H);
 }
-const dpdfName=(L,det)=>{const P=PROGS.find(P=>lgOf(P)===L&&inWeek(P)&&!!P.bar===isBarView()),D=dateNum(P.date);return "Designations_"+P.titre.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")+"_"+D.txt.replace(/\//g,"-")+(det===false?"_sans_detail":"")+".pdf"};
+const dpdfName=(L,det)=>{const P=PROGS.find(P=>lgOf(P)===L&&inWeek(P)&&!!P.bar===isBarView()),D=dateNum(P.date);return "Designations_"+P.titre.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")+"_"+D.txt.replace(/\//g,"-")+(det===false?"_sans_detail":det==="tot"?"_totaux":"")+".pdf"};
 const deskBox=document.getElementById("desig-a");
 deskBox.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fee&&arAdmin())setFee(t.dataset.fee,t.dataset.s,t.value)});
 deskBox.addEventListener("change",async e=>{
@@ -3930,10 +3930,10 @@ dpdfSay("✓ "+out.map(o=>o.P.titre+" · "+o.P.sous).join(" et ")+" : "+ok+" mat
 });
 deskBox.addEventListener("click",async e=>{
 const b=e.target.closest&&e.target.closest("button[data-pdf]");if(!b)return;
-const L=b.dataset.pdf,det=b.dataset.det!=="0";b.disabled=true;dpdfSay("Préparation du PDF…");
+const L=b.dataset.pdf,dv=b.dataset.det,det=dv==="0"?false:dv==="2"?"tot":true;b.disabled=true;dpdfSay("Préparation du PDF…");
 try{
 const blob=await desigPdf(L,det);if(!blob){dpdfSay("Aucun programme à exporter.");return}
-await savePng(blob,dpdfName(L,det));dpdfSay("✓ PDF prêt ("+(det?"avec":"sans")+" détail des frais) : "+dpdfName(L,det));
+await savePng(blob,dpdfName(L,det));dpdfSay("✓ PDF prêt ("+(det==="tot"?"total des frais et par équipe seulement":det?"avec détail des frais":"sans détail des frais")+") : "+dpdfName(L,det));
 }catch(err){dpdfSay(err&&err.code==="declined"?"":"⚠ Impossible de générer le PDF.")}
 finally{b.disabled=false}
 });
