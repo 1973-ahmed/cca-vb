@@ -1250,7 +1250,7 @@ return new Blob([pdfFromJpegs(pages)],{type:"application/pdf"});
 }
 function loadNotes(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(_){return[]}}
 function saveNotes(k,l){try{localStorage.setItem(k,JSON.stringify(l))}catch(_){}}
-const LP_CFG={"pal":"classique","hf":"bebas","sf":"caveat","apal":"bordeaux","af":"playfair"};
+const LP_CFG={"pal":"classique","hf":"bebas","sf":"caveat","apal":"bordeaux","af":"playfair","t":0};
 const LP_PAL=[
 {id:"classique",n:"Classique",bg:"#f4f4f1",fg:"#2f3133",mut:"#5d6368",hd:"#3a3b3d",ink:"#35373a",onink:"#ffffff",acc:"#1cbf73",card:"#ffffff",input:"#f4f4f0",inputfg:"#2f3133",script:"#5d6e86",line:"#dcdcd6",dot:"rgba(0,0,0,.035)"},
 {id:"vert",n:"Vert volley",bg:"#eef6f0",fg:"#17332a",mut:"#50685d",hd:"#0f4d33",ink:"#0f6b3e",onink:"#ffffff",acc:"#1cbf73",card:"#ffffff",input:"#eef6f0",inputfg:"#17332a",script:"#2f8f62",line:"#cfe3d6",dot:"rgba(15,107,62,.05)"},
@@ -1278,7 +1278,7 @@ const LP_SF=[
 {id:"satisfy",n:"Satisfy",f:"'Satisfy'",s:1.05},
 {id:"kaushan",n:"Kaushan Script",f:"'Kaushan Script'",s:.95}];
 function lpLoc(){try{const o=JSON.parse(localStorage.getItem("lp-v1")||"null");if(o&&typeof o==="object")return o}catch(_){}return null}
-function lpCfg(){const c=(arAdminSafe()&&lpLoc())||LP_CFG;return{pal:c.pal||"classique",hf:c.hf||"bebas",sf:c.sf||"caveat",apal:c.apal||"bordeaux",af:c.af||"playfair"}}
+function lpCfg(){const l=arAdminSafe()?lpLoc():null,c=(l&&(l.t||0)>=(LP_CFG.t||0))?l:LP_CFG;return{pal:c.pal||"classique",hf:c.hf||"bebas",sf:c.sf||"caveat",apal:c.apal||"bordeaux",af:c.af||"playfair",t:c.t||0}}
 function lpVars(c){const P=LP_PAL.find(x=>x.id===c.pal)||LP_PAL[0],H=LP_HF.find(x=>x.id===c.hf)||LP_HF[0],S=LP_SF.find(x=>x.id===c.sf)||LP_SF[0];
 return{"--lp-bg":P.bg,"--lp-fg":P.fg,"--lp-mut":P.mut,"--lp-hd":P.hd,"--lp-ink":P.ink,"--lp-onink":P.onink,"--lp-acc":P.acc,"--lp-card":P.card,"--lp-input":P.input,"--lp-inputfg":P.inputfg,"--lp-script":P.script,"--lp-line":P.line,"--lp-dot":P.dot,"--lp-hf":H.f,"--lp-hw":H.w,"--lp-hs":H.s,"--lp-sf":S.f,"--lp-ss":S.s}}
 const LP_APAL=[
@@ -1310,14 +1310,17 @@ return{"--bg":P.bg,"--acc":P.acc,"--hi":P.hi,"--line":P.line,"--ap-sb":P.sb,"--a
 function lpApply(){const el=document.getElementById("login"),c=lpCfg();
 if(el){const v=lpVars(c);Object.keys(v).forEach(k=>el.style.setProperty(k,v[k]))}
 const a=lpAppVars(c);["admin","me"].forEach(id=>{const e=document.getElementById(id);if(e)Object.keys(a).forEach(k=>e.style.setProperty(k,a[k]))})}
-function lpSave(c){try{localStorage.setItem("lp-v1",JSON.stringify(c))}catch(_){}const k=pendGet();if(!k.some(x=>x.lp)){k.push({k:"__lp",lp:true});pendSet(k)}pendShow();schedulePub();lpApply()}
+function lpSave(c){c=Object.assign({},c,{t:Date.now()});try{localStorage.setItem("lp-v1",JSON.stringify(c))}catch(_){}const k=pendGet();if(!k.some(x=>x.lp)){k.push({k:"__lp",lp:true});pendSet(k)}pendShow();schedulePub();lpApply()}
+let LPSYNC=false;
+function lpSync(){if(LPSYNC)return;LPSYNC=true;try{if(!arAdminSafe())return;const l=lpLoc();if(l&&(l.t||0)>(LP_CFG.t||0)){const k=pendGet();if(!k.some(x=>x.lp)){k.push({k:"__lp",lp:true});pendSet(k);pendShow()}}}catch(_){}}
+const lpDay=t=>new Date(t).toLocaleDateString("fr-FR");
 function lpDraw(){
 const b=document.getElementById("lp-box");if(!b)return;
 if(!arAdminSafe()){b.innerHTML="";return}
 const c=lpCfg(),v=lpVars(c),st=Object.keys(v).map(k=>k+":"+v[k]).join(";"),av=lpAppVars(c),ast=Object.keys(av).map(k=>k+":"+av[k]).join(";");
 const sw=(key,L,cur,cols)=>'<div class="lp-pal">'+L.map(p=>'<button type="button" class="lp-sw" data-lp="'+key+'" data-v="'+p.id+'" aria-pressed="'+(p.id===cur)+'"><span class="lp-dots">'+cols(p).map(x=>'<i style="background:'+x+'"></i>').join("")+'</span>'+esc(p.n)+'</button>').join("")+'</div>';
 const fb=(key,L,cur,cal)=>'<div class="lp-fonts">'+L.map(f=>'<button type="button" class="lp-fb" data-lp="'+key+'" data-v="'+f.id+'" aria-pressed="'+(f.id===cur)+'" style="font-family:'+f.f+(cal?',cursive;font-size:1.15rem':',sans-serif')+';font-weight:'+(f.w||400)+'">'+esc(f.n)+'</button>').join("")+'</div>';
-b.innerHTML='<h3>Apparence de la plateforme · couleurs et polices</h3><p class="help" style="margin-top:0">Choisissez l’ambiance de la page d’accueil et de l’interface (tableau de bord de l’admin et espace des arbitres). Les choix sont publiés avec les autres modifications.</p>'
+b.innerHTML='<h3>Apparence de la plateforme · couleurs et polices</h3><p class="help" style="margin-top:0">Choisissez l’ambiance de la page d’accueil et de l’interface (tableau de bord de l’admin et espace des arbitres). Les choix sont publiés avec les autres modifications.</p>'+(c.t?'<p class="help"><b>Dernier réglage : '+lpDay(c.t)+'.</b> Il est conservé au moins 4 semaines (jusqu’au '+lpDay(c.t+28*864e5)+' au minimum) : il reste en place tant que vous ne le changez pas, même si vous remplacez le fichier sur GitHub (publiez ensuite pour que tout le monde le voie).</p>':"")
 +'<h4 class="dp">1. Page d’accueil (avant la connexion)</h4>'
 +'<div class="lp-pv" style="'+st+'"><span class="lp-pvs">Saison 2026-2027</span><div class="lp-pvh">SIMPLIFIEZ<br>LA GESTION<br>DE VOS ARBITRES.</div><span class="lp-pvc">Pour l’amour du sport</span><span class="lp-pvb">Se connecter</span></div>'
 +'<p class="help">Couleurs</p>'+sw("pal",LP_PAL,c.pal,p=>[p.bg,p.ink,p.acc])
@@ -2944,7 +2947,7 @@ const T={cal:["Calendrier des matchs","Calendriers des six compétitions"],elear
 $("me-pt").textContent=T[p][0];$("me-ps").textContent=T[p][1];window.scrollTo(0,0);
 }
 document.querySelectorAll(".mi[data-m]").forEach(b=>b.addEventListener("click",()=>mpage(b.dataset.m)));
-function page(p){
+function page(p){lpApply();lpSync();
 ["home","cal","del","refs","prog","al","inact","res","nom","calc","rec","stat","regles","nouv","case","el","notes","adm","imp"].forEach(k=>{$("p-"+k).hidden=k!==p});
 document.querySelectorAll(".mi[data-p]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===p)));
 const T={home:["Vue d'ensemble","Suivi des arbitres — FRMVB"],cal:["Calendrier des matchs","Calendriers des six compétitions"],el:["e-Learning","Vidéos d'accompagnement pour les arbitres"],del:["Délégués d'arbitrage","Coordonnées des délégués d'arbitrage"],refs:["Arbitres par ville","Choisissez une ville ou recherchez-la"],prog:["Programmes","Programmes des rencontres"],al:["Alerte","Modifications d'horaire et de salle des rencontres"],inact:["Arbitres inactifs","Arbitres retirés et indisponibles pour la saison 2026-2027"],res:["Résultats et classements","Résultats des matchs et classements"],nom:["Nominations","Désignations de chaque arbitre par fonction"],rec:["Reçus d'arbitrage","Désignations, frais et reçus de chaque journée"],stat:["Statistiques","Chiffres clés des désignations"],regles:["Règles officielles 2025-2028","Règles officielles de volleyball de la FIVB"],nouv:["Nouvelles règles 2026","Règles testées par la FIVB en 2026"],case:["Casebook","Practical cases with official rulings"],notes:["Notes","Vos notes personnelles"],calc:["Calculateur des frais","Simulation des frais d'arbitrage"],adm:["Administration","Personnes en ligne et accès par jour"],imp:["Importer et configuration","Fichier Excel, autorisations, désignations, photo de fond"]};
