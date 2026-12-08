@@ -3632,6 +3632,11 @@ const el=document.querySelector('[data-tot="'+k+'"]');if(el&&P)el.textContent=to
 function embName(P,m,s){const e=(P.matchs[m]||[])[4]||{},v=s.startsWith("jl")?(e.jl||[])[+s.slice(2)-1]:e[s];if(!v)return"";const x=ARBITRES.find(a=>norm(pname(a)+a.ville)===norm(v));return x?x.nom:String(v).replace(/\s*\(.*\)\s*$/,"")}
 function embSlot(P,m,s){const e=(P.matchs[m]||[])[4]||{},v=s.startsWith("jl")?(e.jl||[])[+s.slice(2)-1]:e[s];if(!v)return null;const a=ARBITRES.find(x=>norm(pname(x)+x.ville)===norm(v))||null,mm=String(v).match(/\(([^()]*)\)\s*$/);return{v:String(v),a,city:a?a.ville:(mm?mm[1].trim():"")}}
 function dName(P,m,s){const v=(DESIG[P.id+m]||{})[s];if(!v)return embName(P,m,s);if(String(v).startsWith("txt:"))return String(v).slice(4);const a=findP(v);return a?a.nom:""}
+function tcase(t){return String(t||"").toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase())}
+function dFirst(P,m,s){const v=(DESIG[P.id+m]||{})[s];
+if(v){if(String(v).startsWith("txt:"))return "";const a=findP(v);return a?tcase(a.prenom):""}
+const e=(P.matchs[m]||[])[4]||{},w=s.startsWith("jl")?(e.jl||[])[+s.slice(2)-1]:e[s];if(!w)return "";
+const x=ARBITRES.find(a=>norm(pname(a)+a.ville)===norm(w));return x?tcase(x.prenom):""}
 const MOIS=["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
 function dateNum(t){const m=String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);if(!m||MOIS.indexOf(m[2])<0)return{txt:String(t),y:new Date().getFullYear(),mo:1};const mo=MOIS.indexOf(m[2])+1;return{txt:m[1].padStart(2,"0")+"/"+String(mo).padStart(2,"0")+"/"+m[3],y:+m[3],mo}}
 const saisonOf=d=>d.mo>=7?d.y+" - "+(d.y+1):(d.y-1)+" - "+d.y;
@@ -3784,7 +3789,8 @@ c.fillText(ta,(b[2]+b[3])/2,y+h2-7.8);c.fillText(tb,(b[2]+b[3])/2,y+BH-7.8);
 c.font="700 9px "+FL;if(PDFDET){c.fillText(fmtN(tot/2),(b[4+rc]+b[5+rc])/2,y+h2-7.8);c.fillText(fmtN(tot/2),(b[4+rc]+b[5+rc])/2,y+BH-7.8)}
 SL.forEach((s,j)=>{
 const cx=(b[3+j]+b[4+j])/2,w=b[4+j]-b[3+j]-6,nm=dName(P,m,s).toUpperCase(),fe=feeOf(k,s);
-if(nm){c.fillStyle="#333";fit(nm,w,8.5,"700");c.fillText(nm,cx,y+h2-7.8)}
+const pr=nm?dFirst(P,m,s):"";
+if(nm){c.fillStyle="#333";fit(nm,w,pr?8:8.5,"700");c.fillText(nm,cx,y+(pr?h2-12.8:h2-7.8));if(pr){c.fillStyle="#555";fit(pr,w,7.3,"400");c.fillText(pr,cx,y+h2-3.6)}}
 if(fe&&PDFFEE){c.fillStyle="#555";c.font="400 8.5px "+FL;c.fillText(String(fe),cx,y+BH-7.8)}
 });
 });
@@ -3865,7 +3871,8 @@ if(tots){c.fillStyle="#222";c.font="700 9.5px "+FL;c.fillText(fmtN(tot),(bR+bT)/
 c.textAlign="left";c.fillStyle=TH.dark;fit(ta,wR-6,9.5,"700");c.fillText(ta,b[2]+6,yy+h2-7);fit(tb,wR-6,9.5,"700");c.fillText(tb,b[2]+6,yy+BH-7);
 c.textAlign="center";
 SL.forEach((sl,j)=>{const cx=(b[3+j]+b[4+j])/2,w=b[4+j]-b[3+j]-5,nm=dName(P,m,sl).toUpperCase(),fe=feeOf(k,sl);
-if(nm){c.fillStyle="#222";fit(nm,w,8,"700");c.fillText(nm,cx,yy+h2-7)}
+const pr=nm?dFirst(P,m,sl):"";
+if(nm){c.fillStyle="#222";fit(nm,w,pr?7.6:8,"700");c.fillText(nm,cx,yy+(pr?h2-12.4:h2-7));if(pr){c.fillStyle="#444";fit(pr,w,7,"400");c.fillText(pr,cx,yy+h2-3.4)}}
 if(fees&&fe){c.fillStyle="#444";c.font="400 8.5px "+FL;c.fillText(String(fe),cx,yy+BH-7)}});
 });
 c.strokeStyle=TH.grid;c.lineWidth=.5;c.beginPath();
