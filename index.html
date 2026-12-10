@@ -15,7 +15,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "CCA - VB e-Ref Assist", "description": "Outil de désignation et de suivi des arbitres de volley-ball : désignations, programmes, résultats, classements, arbitres par ville et par grade.", "inLanguage": "fr", "applicationCategory": "SportsApplication", "audience": {"@type": "Audience", "audienceType": "Arbitres et délégués d’arbitrage de volley-ball"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Caveat:wght@500&family=Lato:wght@400;700&family=Amiri:wght@700&family=Anton&family=Oswald:wght@400;600&family=Cinzel:wght@600;700&family=Great+Vibes&family=Dancing+Script:wght@600&family=Pacifico&family=Satisfy&family=Kaushan+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Caveat:wght@500&family=Lato:wght@400;700&family=Amiri:wght@700&family=Anton&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@400;600&family=Cinzel:wght@600;700&family=Great+Vibes&family=Dancing+Script:wght@600&family=Pacifico&family=Satisfy&family=Kaushan+Script&display=swap">
 <style>
 :root{--bg:#f3f5ef;--fg:#16283a;--mut:#5b6b78;--card:#fff;--line:#d5dccf;--acc:#1f5a44;--hi:#f2c230;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -272,6 +272,11 @@ button.act:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .dp{margin:1.2rem 0 .3rem;font-size:1rem;color:var(--acc)}
 .rp{max-width:560px;margin:0 auto 1.5rem;border-radius:18px;padding:1.4rem 1.25rem;background:linear-gradient(160deg,#1a1450 0%,#3b1a5a 45%,#8a2a1f 100%);color:#fff}
 .rp.dames{background:linear-gradient(160deg,#3b1a5a 0%,#7a2a6e 50%,#c24a7e 100%)}
+.rp1{background:linear-gradient(160deg,#14186a 0%,#2331a0 55%,#3a4fd0 100%);font-family:'Montserrat','Bricolage Grotesque',system-ui,sans-serif}.rp1.dames{background:linear-gradient(160deg,#3a0f5c 0%,#8a1f8f 50%,#e2418f 100%)}
+.rp1 h2{font-style:normal;font-weight:900;letter-spacing:-.01em;line-height:1.05;font-size:clamp(1.5rem,6vw,2.3rem)}
+.gpill{width:max-content;margin:.7rem auto 0;padding:.3rem 1.3rem;border-radius:999px;background:#fff;color:#14186a;font-weight:900;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase}.rp1.dames .gpill{color:#6a1672}
+.rp1 h3{font-weight:800;letter-spacing:.18em}.rp1 .wkl{font-weight:700;letter-spacing:.04em}.rp1 .mt .nm,.rp1 .mt .vs{font-style:normal;font-weight:800}
+.rp1 .stt{border-spacing:0;font-weight:800;border:2px solid rgba(255,255,255,.6);border-radius:14px;overflow:hidden}.rp1 .stt th{padding:.55rem .2rem;font-weight:800;letter-spacing:.1em}.rp1 .stt td{background:rgba(255,255,255,.18);font-weight:800}.rp1 .stt tbody tr:nth-child(even) td{background:rgba(255,255,255,.08)}.rp1 .stt td.n{font-style:normal}.rp1 .stt td:first-child,.rp1 .stt td:last-child{border-radius:0}.rp1 .stt tr.ldr td{background:#fff;color:#14186a}.rp1.dames .stt tr.ldr td{color:#6a1672}
 .rp h2{font-style:italic;text-transform:uppercase;font-size:clamp(1.4rem,5vw,2rem);font-weight:800;margin:0;text-align:center}
 .rp h3{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin:1.1rem 0 .7rem;color:#e8dcff;border:0;padding:0}
 .rp .wkl{text-align:center;font-size:.8rem;color:#e8dcff;margin:.6rem 0 .4rem}
@@ -1200,7 +1205,7 @@ return Object.values(T).sort((m,n)=>n.pts-m.pts||n.w-m.w||cmpR(n.sw,n.sl,m.sw,m.
 function posterHtml(L){
 const ps=gPs(L),gg=gSplit(L).g;if(!ps.length)return "";
 const st=standings(L),played=st.some(x=>x.p>0),bo=ps.every(P=>P.bar);
-return `<div class="rp ${ps[0].cls}"><h2>${esc(gTit(L,ps[0].titre))}</h2><h3>${bo?"Résultats des barrages":"Résultats des matchs"}</h3>${ps.map(P=>`<div class="wkl">${esc(P.sous)} · ${esc(P.date)}</div>${P.matchs.map(([h,a,b],i)=>{if(!gOK(P,i,gg))return "";const r=getRes(P.id+i),s=r?getSets(P.id+i):null;return `<div class="mw"><div class="mt">${tcell(a,"tA")}<span class="nm">${esc(a)}</span><span class="vs">${r?r[0]+"-"+r[1]:"VS"}</span><span class="nm">${esc(b)}</span>${tcell(b,"tB")}</div>${s&&s.length?`<div class="ss">${forfeit(s)?"FORFAIT de "+esc(forfeit(s)===1?b:a)+" · ":""}${s.map(x=>x[0]+"-"+x[1]).join(" · ")}</div>`:""}</div>`}).join("")}`).join("")}${bo?"":`<div class="rp-sep"></div><h3>Classement</h3><table class="stt"><thead><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>Pts</th><th title="Sets gagnés / sets perdus">R. sets</th><th title="Points gagnés / points perdus">R. pts</th></tr></thead><tbody>${st.map((x,i)=>`<tr${played&&i===0?' class="ldr"':""}><td>${i+1}</td><td class="n">${esc(x.t)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td>${x.pts}</td><td>${rt(x.sw,x.sl)}</td><td>${rt(x.pw,x.pl)}</td></tr>`).join("")}</tbody></table>`}<span class="mark"><img src="${LOGO}" alt="FRMVB"></span></div>`;
+return `<div class="rp ${ps[0].cls}${gg>=0?" rp1":""}"><h2>${esc(ps[0].titre)}</h2>${gg>=0?`<div class="gpill">Groupe ${"AB"[gg]}</div>`:""}<h3>${bo?"Résultats des barrages":"Résultats des matchs"}</h3>${ps.map(P=>`<div class="wkl">${esc(P.sous)} · ${esc(P.date)}</div>${P.matchs.map(([h,a,b],i)=>{if(!gOK(P,i,gg))return "";const r=getRes(P.id+i),s=r?getSets(P.id+i):null;return `<div class="mw"><div class="mt">${tcell(a,"tA")}<span class="nm">${esc(a)}</span><span class="vs">${r?r[0]+"-"+r[1]:"VS"}</span><span class="nm">${esc(b)}</span>${tcell(b,"tB")}</div>${s&&s.length?`<div class="ss">${forfeit(s)?"FORFAIT de "+esc(forfeit(s)===1?b:a)+" · ":""}${s.map(x=>x[0]+"-"+x[1]).join(" · ")}</div>`:""}</div>`}).join("")}`).join("")}${bo?"":`<div class="rp-sep"></div><h3>Classement</h3><table class="stt"><thead><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>Pts</th><th title="Sets gagnés / sets perdus">R. sets</th><th title="Points gagnés / points perdus">R. pts</th></tr></thead><tbody>${st.map((x,i)=>`<tr${played&&i===0?' class="ldr"':""}><td>${i+1}</td><td class="n">${esc(x.t)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td>${x.pts}</td><td>${rt(x.sw,x.sl)}</td><td>${rt(x.pw,x.pl)}</td></tr>`).join("")}</tbody></table>`}<span class="mark"><img src="${LOGO}" alt="FRMVB"></span></div>`;
 }
 const actHtml=L=>gPs(L).length?'<div class="pact"><button class="btn" type="button" data-pa="dl" data-l="'+L+'">Télécharger l’image</button><button class="btn alt" type="button" data-pa="sh" data-l="'+L+'">Partager</button><span class="pmsg" role="status" aria-live="polite"></span></div>':"";
 function resHtml(){return weekBar()+rxBar()+COMPS.map(c=>(/^1[hd]$/.test(c.lg)?["#A","#B"]:[""]).map(x=>posterHtml(c.lg+x)+actHtml(c.lg+x)).join("")).join("")+'<p class="help ctr">Barème : victoire 3-0 ou 3-1 = 3 points ; victoire 3-2 = 2 points ; défaite 2-3 = 1 point ; défaite 0-3 ou 1-3 = 0 point ; forfait = défaite et -1 point.<br>R. sets = sets gagnés / sets perdus ; R. pts = points gagnés / points perdus (calculé à partir des scores de sets saisis).<br>En cas d’égalité de points : nombre de victoires, puis R. sets, puis R. pts.<br>Trois sets à 25-0 : forfait de l’équipe qui a marqué 0 (défaite 0-3). L’équipe forfait perd le match et reçoit -1 point au classement. « MAX » = aucun set ou aucun point perdu.</p>'}
@@ -4296,27 +4301,31 @@ markPend(ARBITRES[ARBITRES.length-1]);save();sel=ville;q.value="";drawNav();draw
 f.innerHTML='<p class="ok">✓ '+esc(nom)+" "+esc(prenom)+" a été ajouté à "+esc(ville)+" (grade : "+esc(niveau)+", N° "+esc(num)+').</p><div class="imp"><button class="btn" type="button" data-ar="again">Ajouter un autre arbitre</button><button class="btn alt" type="button" data-ar="cancel">Fermer</button></div>';
 });
 /* --- Export de l’affiche des résultats et du classement (image PNG) --- */
-const FFX="'Bricolage Grotesque',system-ui,sans-serif";
+const FFX0="'Bricolage Grotesque',system-ui,sans-serif",FFM="'Montserrat','Bricolage Grotesque',system-ui,sans-serif";let FFX=FFX0;
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function fitFont(c,txt,maxW,size,weight,italic){let s=size;for(;s>7;s-=.5){c.font=(italic?"italic ":"")+weight+" "+s+"px "+FFX;if(c.measureText(txt).width<=maxW)break}return s}
 function spacedText(c,txt,cx,y,sp){const ch=[...txt],w=ch.reduce((n,k)=>n+c.measureText(k).width+sp,-sp);let x=cx-w/2;c.textAlign="left";ch.forEach(k=>{c.fillText(k,x,y);x+=c.measureText(k).width+sp});c.textAlign="center"}
 async function posterCanvas(L){
 const ps=gPs(L),gg=gSplit(L).g;if(!ps.length)return null;
+const P1=gg>=0;FFX=P1?FFM:FFX0;
 const st=standings(L),played=st.some(x=>x.p>0),W=560,PAD=20,IW=W-2*PAD;
 const logo=new Image();await new Promise(r=>{logo.onload=logo.onerror=r;logo.src=LOGO});
 const LI={};await Promise.all(Object.keys(TEAM_LOGOS).map(k=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=TEAM_LOGOS[k];LI[k]=i})));
-try{if(document.fonts&&document.fonts.load){await document.fonts.load("italic 800 14px 'Bricolage Grotesque'");await document.fonts.load("600 12px 'Bricolage Grotesque'")}}catch(_){}
+try{if(document.fonts&&document.fonts.load){await document.fonts.load("italic 800 14px 'Bricolage Grotesque'");await document.fonts.load("600 12px 'Bricolage Grotesque'");if(P1)for(const f of["900 30px Montserrat","800 14px Montserrat","700 12px Montserrat"])await document.fonts.load(f)}}catch(_){}
 const draw=(c,H)=>{
 c.clearRect(0,0,W,H);
 const ang=160*Math.PI/180,dx=Math.sin(ang),dy=-Math.cos(ang),len=Math.abs(W*dx)+Math.abs(H*dy),mx=W/2,my=H/2;
 const g=c.createLinearGradient(mx-dx*len/2,my-dy*len/2,mx+dx*len/2,my+dy*len/2);
-if(ps[0].cls==="dames"){g.addColorStop(0,"#3b1a5a");g.addColorStop(.5,"#7a2a6e");g.addColorStop(1,"#c24a7e")}
+if(P1&&ps[0].cls==="dames"){g.addColorStop(0,"#3a0f5c");g.addColorStop(.5,"#8a1f8f");g.addColorStop(1,"#e2418f")}
+else if(P1){g.addColorStop(0,"#14186a");g.addColorStop(.55,"#2331a0");g.addColorStop(1,"#3a4fd0")}
+else if(ps[0].cls==="dames"){g.addColorStop(0,"#3b1a5a");g.addColorStop(.5,"#7a2a6e");g.addColorStop(1,"#c24a7e")}
 else{g.addColorStop(0,"#1a1450");g.addColorStop(.45,"#3b1a5a");g.addColorStop(1,"#8a2a1f")}
 rrect(c,0,0,W,H,18);c.fillStyle=g;c.fill();
 c.textAlign="center";c.textBaseline="alphabetic";
 let y=PAD+30;
-const tt=gTit(L,ps[0].titre).toUpperCase();c.fillStyle="#fff";fitFont(c,tt,IW,30,800,true);c.fillText(tt,W/2,y);
-y+=34;c.fillStyle="#e8dcff";c.font="800 13px "+FFX;spacedText(c,"RÉSULTATS DES MATCHS",W/2,y,1.8);
+const tt=ps[0].titre.toUpperCase();c.fillStyle="#fff";fitFont(c,tt,IW,30,P1?900:800,!P1);c.fillText(tt,W/2,y);
+y+=P1?16:34;if(P1){rrect(c,W/2-70,y,140,30,15);c.fillStyle="#fff";c.fill();c.fillStyle=ps[0].cls==="dames"?"#6a1672":"#14186a";c.font="900 15px "+FFX;spacedText(c,"GROUPE "+"AB"[gg],W/2,y+21,2);y+=30+26}
+c.fillStyle="#e8dcff";c.font="800 13px "+FFX;spacedText(c,"RÉSULTATS DES MATCHS",W/2,y,1.8);
 y+=10;
 ps.forEach(P=>{
 y+=24;c.fillStyle="#e8dcff";c.font="400 12.5px "+FFX;c.fillText(P.sous+" · "+P.date,W/2,y);y+=10;
@@ -4334,9 +4343,9 @@ dl(ta,PAD);dl(tb,PAD+92+2*nw);
 c.restore();
 c.fillStyle="#fff";
 const n1=ta.toUpperCase(),n2=tb.toUpperCase();
-fitFont(c,n1,nw-10,13.6,800,true);c.fillText(n1,PAD+46+nw/2,y+28);
-fitFont(c,n2,nw-10,13.6,800,true);c.fillText(n2,PAD+92+nw+nw/2,y+28);
-c.fillStyle="#0b0f3a";c.font="italic 800 16px "+FFX;c.fillText(r?r[0]+"-"+r[1]:"VS",PAD+46+nw+23,y+29);
+fitFont(c,n1,nw-10,13.6,800,!P1);c.fillText(n1,PAD+46+nw/2,y+28);
+fitFont(c,n2,nw-10,13.6,800,!P1);c.fillText(n2,PAD+92+nw+nw/2,y+28);
+c.fillStyle="#0b0f3a";c.font=(P1?"":"italic ")+"800 16px "+FFX;c.fillText(r?r[0]+"-"+r[1]:"VS",PAD+46+nw+23,y+29);
 y+=46;
 if(s&&s.length){const f=forfeit(s),t=(f?"FORFAIT de "+(f===1?tb:ta)+" · ":"")+s.map(x=>x[0]+"-"+x[1]).join(" · ");y+=15;c.fillStyle="#e8dcff";fitFont(c,t,IW,12,600,false);c.fillText(t,W/2,y);y+=8}
 y+=12;
@@ -4349,11 +4358,11 @@ y+=22;c.fillStyle="#e8dcff";c.font="700 10px "+FFX;
 {let x=PAD;cols.forEach((w,j)=>{if(labs[j])spacedText(c,labs[j],x+w/2,y,.6);x+=w})}
 y+=8;
 st.forEach((t,i)=>{
-rrect(c,PAD,y,IW,28,4);c.fillStyle=played&&i===0?"#2a56d6":"rgba(11,15,58,.85)";c.fill();
+rrect(c,PAD,y,IW,28,4);c.fillStyle=played&&i===0?(P1?"#fff":"#2a56d6"):(P1?(i%2?"rgba(255,255,255,.10)":"rgba(255,255,255,.20)"):"rgba(11,15,58,.85)");c.fill();
 const vals=[i+1,t.t,t.p,t.w,t.l,t.pts,rt(t.sw,t.sl),rt(t.pw,t.pl)];
-let x=PAD;c.fillStyle="#fff";
+let x=PAD;c.fillStyle=P1&&played&&i===0?(ps[0].cls==="dames"?"#6a1672":"#14186a"):"#fff";
 vals.forEach((v,j)=>{
-if(j===1){c.textAlign="left";const nm=String(v).toUpperCase();fitFont(c,nm,cols[1]-14,13.5,800,true);c.fillText(nm,x+8,y+19);c.textAlign="center"}
+if(j===1){c.textAlign="left";const nm=String(v).toUpperCase();fitFont(c,nm,cols[1]-14,13.5,800,!P1);c.fillText(nm,x+8,y+19);c.textAlign="center"}
 else{c.font="700 13.5px "+FFX;c.fillText(String(v),x+cols[j]/2,y+19)}
 x+=cols[j];
 });
@@ -4366,7 +4375,7 @@ return y;
 };
 const H=Math.ceil(draw(document.createElement("canvas").getContext("2d"),800));
 const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
-const c=cv.getContext("2d");c.scale(2,2);draw(c,H);
+const c=cv.getContext("2d");c.scale(2,2);draw(c,H);FFX=FFX0;
 return cv;
 }
 const slugify=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
