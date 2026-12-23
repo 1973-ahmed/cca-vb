@@ -5332,14 +5332,40 @@ if(x.id)return '<li style="margin:.5rem 0"><b>'+esc(x.a)+' contre '+esc(x.b)+'</
 return '<li style="margin:.5rem 0"><b>'+esc(x.a)+' contre '+esc(x.b)+'</b><br><small>'+esc(x.sous)+' · '+esc(x.date)+' · ajoutée par '+esc(x.by||"-")+' le '+esc(x.at||"-")+(local?' · <b>'+(x.sent?'envoyée à la commission le '+esc(x.sent):'sur cet appareil seulement')+'</b>':'')+'</small><div class="imp">'
 +(local?'<button type="button" class="btn alt" data-fm="open" data-k="'+esc(x.key)+'">Ouvrir</button>'+(adm?'':'<button type="button" class="btn alt" data-fm="share" data-k="'+esc(x.key)+'">Envoyer à la commission</button>')+'<button type="button" class="btn alt" data-fm="del" data-k="'+esc(x.key)+'">Retirer</button>'
 :'<a class="btn alt" href="'+esc(x.file)+'" target="_blank" rel="noopener">Ouvrir</a>'+(adm?'<button type="button" class="btn alt" data-fm="unpub" data-f="'+esc(x.file)+'">Supprimer</button>':''))+'</div></li>'}
+/* tableau de suivi de l'administrateur : une ligne par match joué, avec ou sans feuille */
+const F={div:"",date:"we",etat:""};
+const doneGet=()=>{try{return JSON.parse(localStorage.getItem("fm-done")||"[]")}catch(_){return[]}};
+const day=m=>{const p=String(dateNum(m.date).txt).split("/");return new Date(+p[2],+p[1]-1,+p[0]).getTime()||0};
+const same=(x,m)=>x.key===m.key&&x.date===m.date&&x.a===m.a&&x.b===m.b;
+function table(){
+const now=Date.now(),played=matches().filter(m=>day(m)<=now).sort((x,y)=>day(y)-day(x)||x.div.localeCompare(y.div));
+const dates=[...new Set(played.map(m=>dateNum(m.date).txt))],divs=[...new Map(played.map(m=>[m.lg,m.div])).entries()];
+if(F.date&&F.date!=="we"&&!dates.includes(F.date))F.date="we";
+const last=played.length?day(played[0]):0,inDate=m=>!F.date||(F.date==="we"?last-day(m)<1.5*864e5:dateNum(m.date).txt===F.date);
+const done=doneGet();
+const rows=played.filter(m=>(!F.div||m.lg===F.div)&&inDate(m)).map(m=>{
+const c=CLOUD.find(x=>same(x,m)),p=PUB.find(x=>same(x,m)),l=LOC.find(x=>same(x,m)),x=c||p||l,id=c?c.id:p?p.file:l?"loc:"+m.key:"";
+return{m,c,p,l,x,id,etat:!x?"manque":done.includes(id)?"traitee":"recue"}});
+const n=e=>rows.filter(r=>r.etat===e).length,shown=rows.filter(r=>!F.etat||r.etat===F.etat);
+const sel=(k,lab,opts)=>'<label class="help">'+lab+' <select class="f fm-f" data-f="'+k+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(F[k]===v?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label> ';
+const acts=r=>r.c?'<button type="button" class="btn alt" data-fm="cloud" data-id="'+esc(r.c.id)+'">Télécharger</button>':r.p?'<a class="btn alt" href="'+esc(r.p.file)+'" target="_blank" rel="noopener">Ouvrir</a><button type="button" class="btn alt" data-fm="unpub" data-f="'+esc(r.p.file)+'">Supprimer</button>':r.l?'<button type="button" class="btn alt" data-fm="open" data-k="'+esc(r.m.key)+'">Ouvrir</button><button type="button" class="btn alt" data-fm="del" data-k="'+esc(r.m.key)+'">Retirer</button>':"—";
+return '<div class="cd"><h3>Suivi des feuilles de match</h3>'+sel("date","Date",[["we","Dernier week-end"],["","Toutes"]].concat(dates.map(d=>[d,d])))+sel("div","Division",[["","Toutes"]].concat(divs))+sel("etat","État",[["","Tous"],["recue","À traiter"],["traitee","Traitées"],["manque","Manquantes"]])
++'<div class="imp"><button type="button" class="btn alt" data-fm="refresh">Actualiser</button></div><p class="help" style="font-weight:600">À traiter : '+n("recue")+' · Traitées : '+n("traitee")+' · Manquantes : '+n("manque")+'</p>'
++(shown.length?'<div class="tw"><table class="tbl"><thead><tr><th>Date</th><th>Division</th><th>Match</th><th>État</th><th>Envoyée par</th><th>Fichier</th><th>Traitée</th></tr></thead><tbody>'
++shown.map(r=>'<tr><td>'+esc(dateNum(r.m.date).txt)+'</td><td>'+esc(r.m.div)+'</td><td><b>'+esc(r.m.a)+' - '+esc(r.m.b)+'</b></td><td>'+(r.etat==="manque"?'❌ Manquante':r.etat==="traitee"?'✓ Traitée':'📥 À traiter')+'</td><td>'+(r.x?esc(r.x.by||"-")+'<br><small>'+esc(r.x.at||"")+'</small>':"—")+'</td><td>'+acts(r)+'</td><td>'+(r.x?'<input type="checkbox" class="fm-done" data-id="'+esc(r.id)+'" aria-label="Traitée : '+esc(r.m.a+" - "+r.m.b)+'"'+(r.etat==="traitee"?" checked":"")+'>':"")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="help">Aucun match pour ce choix.</p>')
++'<p class="help">La case « Traitée » est mémorisée sur cet appareil.</p></div>'}
+document.addEventListener("change",e=>{const t=e.target;if(!t.classList||!arAdmin())return;
+if(t.classList.contains("fm-f")){F[t.dataset.f]=t.value;draw()}
+else if(t.classList.contains("fm-done")){const L=doneGet().filter(x=>x!==t.dataset.id);if(t.checked)L.push(t.dataset.id);try{localStorage.setItem("fm-done",JSON.stringify(L))}catch(_){}draw()}});
 function draw(){
-const adm=arAdmin(),mine=!adm&&typeof CURME!=="undefined"&&CURME&&!CURME._deleg?new Set(myRoleMatches(CURME).map(m=>m.k)):null;
+const adm=arAdmin()
+,mine=!adm&&typeof CURME!=="undefined"&&CURME&&!CURME._deleg?new Set(myRoleMatches(CURME).map(m=>m.k)):null;
 const see=x=>!mine||mine.has(x.key);
 const all=LOC.filter(see).map(x=>[x,true]).concat(PUB.filter(see).map(x=>[x,false]),adm?CLOUD.map(x=>[x,false]):[]);
 const divs=[];PROGS.forEach(P=>{if(!divs.some(d=>d.lg===lgOf(P)))divs.push({lg:lgOf(P),titre:P.titre})});
 const list=divs.map(d=>{const L=all.filter(([x])=>x.lg===d.lg);return '<div class="cd"><h3>'+esc(d.titre)+' ('+L.length+')</h3>'+(L.length?'<ul class="rl2">'+L.map(([x,l])=>row(x,l)).join("")+'</ul>':'<p class="help">Aucune feuille de match.</p>')+'</div>'}).join("");
 const top=adm?'<div class="cd"><h3>Importer les feuilles reçues</h3><p class="help">Choisissez un ou plusieurs fichiers JPG ou PDF. Si le nom du fichier a été conservé (FM__…), le match est reconnu automatiquement ; sinon, choisissez-le dans la liste.</p><label class="help">Match (si non reconnu) <select class="f fm-sel"><option value="">— choisir —</option>'+matches().map(m=>'<option value="'+esc(m.key)+'">'+esc(m.div+" : "+label(m))+'</option>').join("")+'</select></label><div class="imp"><label class="btn">Importer des feuilles<input type="file" class="vh fm-in" multiple accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf"></label><button type="button" class="btn" data-fm="publish">Publier sur GitHub</button></div></div>':"";
-["fm-a","fm-m"].forEach(id=>{const e=ID(id);if(e)e.innerHTML=(id===(adm?"fm-a":"fm-m"))?top+'<p class="help fm-msg" role="status">'+esc(cloudMsg)+'</p>'+list:""})}
+["fm-a","fm-m"].forEach(id=>{const e=ID(id);if(e)e.innerHTML=id!==(adm?"fm-a":"fm-m")?"":adm?'<p class="help fm-msg" role="status">'+esc(cloudMsg)+'</p>'+table()+'<details><summary>Importer une feuille reçue par WhatsApp ou e-mail</summary>'+top+'</details>':'<p class="help fm-msg" role="status">'+esc(cloudMsg)+'</p>'+list})}
 window.fmStatus=status;
 window.fmDraw=async()=>{draw();await load();await loadPub();await loadCloud();draw()};
 /* état de l'envoi sous chaque match du profil, avec vérification dans la base */
@@ -5368,6 +5394,7 @@ try{const r=LOC.find(x=>x.key===k);
 if(act==="share"&&r)await share(r);
 else if(act==="open"&&r)download(r);
 else if(act==="check"&&r)await check(r,b.parentElement.nextElementSibling);
+else if(act==="refresh"&&arAdmin())await fmDraw();
 else if(act==="cloud"&&arAdmin())await cloudOpen(b.dataset.id);
 else if(act==="del"){if(b.dataset.sure){await tx("readwrite",s=>s.delete(k));await load();draw()}else{b.dataset.sure=1;b.textContent="Confirmer le retrait"}}
 else if(act==="unpub"&&arAdmin()){if(b.dataset.sure)await unpublish(b.dataset.f);else{b.dataset.sure=1;b.textContent="Confirmer la suppression"}}
