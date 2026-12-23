@@ -2079,7 +2079,16 @@ dy.innerHTML=`<div class="kpis">${[["k1","Arbitres aujourd’hui",td.arb,"Person
 }
 /* ===== Suivi des connexions : base en ligne sans script. Les noms sont chiffrés ; seul l'administrateur peut les lire ===== */
 const FB_NEW="!data.exists() && newData.exists()";
-const FB_RULES=JSON.stringify({rules:{suivi:{".read":true,"$jour":{"$id":{".write":"newData.exists()",".validate":"newData.hasChildren(['t','k','iv','d']) && newData.child('d').val().length < 900"}}},feuilles:{".read":true,idx:{"$id":{".write":FB_NEW,".validate":"newData.hasChildren(['t','k','iv','d']) && newData.child('d').val().length < 2000"}},data:{"$id":{".write":FB_NEW,".validate":"newData.hasChildren(['iv','d']) && newData.child('d').val().length < 5600000"}}}}},null,2);
+const fbProof=async()=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(await aesDec(ADMKEY,fbCfg().sk)))));
+async function fbRules(){
+const S=await fbProof(),n=(d,r)=>d+".child('a/"+r+"').val()",sum=d=>"("+n(d,"r1")+" + "+n(d,"r2")+")";
+const proof="newData.parent().parent().child('preuve/'+$k+'/t').val() === now";
+return JSON.stringify({rules:{
+suivi:{".read":true,"$jour":{"$id":{".write":"newData.exists()",".validate":"newData.hasChildren(['t','k','iv','d']) && newData.child('d').val().length < 900"}}},
+feuilles:{".read":true,idx:{"$id":{".write":FB_NEW,".validate":"newData.hasChildren(['t','k','iv','d']) && newData.child('d').val().length < 2000"}},data:{"$id":{".write":FB_NEW,".validate":"newData.hasChildren(['iv','d']) && newData.child('d').val().length < 5600000"}}},
+resultats:{".read":true,"$k":{".write":"newData.exists() || "+proof,".validate":"newData.hasChildren(['s','n','r','t','a']) && newData.child('s').val().length < 80 && newData.child('n').val().length < 80 && "+n("newData","r1")+" <= 2 && "+n("newData","r2")+" <= 2 && ((!data.exists() && "+sum("newData")+" === 1) || (data.exists() && "+n("newData","r1")+" >= "+n("data","r1")+" && "+n("newData","r2")+" >= "+n("data","r2")+" && "+sum("newData")+" === "+sum("data")+" + 1))"}},
+preuve:{"$k":{".write":"newData.child('s').val() === '"+S+"'"}}
+}},null,2)}
 function fbCfg(){let l=null;try{l=JSON.parse(localStorage.getItem("fb-cfg-v1")||"null")}catch(_){}const c=l||ANA_CFG;return{db:c.db||"",pk:c.pk||"",sk:c.sk||""}}
 const fbDay=(back=0)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit"}).format(Date.now()-back*864e5);
 const FB_EC={name:"ECDH",namedCurve:"P-256"};
@@ -2098,12 +2107,13 @@ const data=new TextEncoder().encode(JSON.stringify({u:ANA_ID,n:String(w.n).slice
 const body={t:{".sv":"timestamp"},k:b64e(new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey))),iv:b64e(iv),d:b64e(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,data)))};
 await fetch(c.db+"/suivi/"+day+"/"+me.id+".json",{method:"PUT",body:JSON.stringify(body),keepalive:true})}
 function admHtml(){const c=fbCfg();
-return `<div class="cd"><h3>Suivi des connexions</h3><p class="help">Qui est en ligne et combien d’arbitres se connectent chaque jour. Aucun script à installer. Les noms sont chiffrés : seul l’administrateur connecté avec son mot de passe peut les lire.</p><label class="help" for="fb-url" style="display:block;margin-bottom:.3rem">Adresse de la base Firebase (Realtime Database)</label><input id="fb-url" type="url" placeholder="https://mon-projet-default-rtdb.firebaseio.com" value="${esc(c.db)}" style="width:100%" autocomplete="off"><div class="imp"><button id="fb-save" class="btn" type="button">Enregistrer</button><button id="ana-ref" class="btn alt" type="button">Actualiser</button></div><p id="ana-msg" class="help" role="status"></p><details${c.db?"":" open"}><summary>Première installation (une seule fois)</summary><ol class="help"><li>Sur console.firebase.google.com, créez un projet, puis « Realtime Database » → « Créer une base de données ».</li><li>Onglet « Règles » : remplacez tout par le texte ci-dessous, puis « Publier ».</li><li>Copiez l’adresse de la base, collez-la ci-dessus, « Enregistrer », puis « Publier sur GitHub ».</li></ol><pre style="overflow:auto;font-size:.75rem">${esc(FB_RULES)}</pre><button id="fb-copy" class="btn alt" type="button">Copier les règles</button></details></div>
+return `<div class="cd"><h3>Suivi des connexions</h3><p class="help">Qui est en ligne et combien d’arbitres se connectent chaque jour. Aucun script à installer. Les noms sont chiffrés : seul l’administrateur connecté avec son mot de passe peut les lire.</p><label class="help" for="fb-url" style="display:block;margin-bottom:.3rem">Adresse de la base Firebase (Realtime Database)</label><input id="fb-url" type="url" placeholder="https://mon-projet-default-rtdb.firebaseio.com" value="${esc(c.db)}" style="width:100%" autocomplete="off"><div class="imp"><button id="fb-save" class="btn" type="button">Enregistrer</button><button id="ana-ref" class="btn alt" type="button">Actualiser</button></div><p id="ana-msg" class="help" role="status"></p><details${c.db?"":" open"}><summary>Première installation (une seule fois)</summary><ol class="help"><li>Sur console.firebase.google.com, créez un projet, puis « Realtime Database » → « Créer une base de données ».</li><li>Onglet « Règles » : remplacez tout par le texte ci-dessous, puis « Publier ».</li><li>Copiez l’adresse de la base, collez-la ci-dessus, « Enregistrer », puis « Publier sur GitHub ».</li></ol><pre id="fb-rules" style="overflow:auto;font-size:.75rem">Connectez-vous avec le mot de passe administrateur pour afficher les règles.</pre><button id="fb-copy" class="btn alt" type="button">Copier les règles</button></details></div>
 <div class="cd"><h3>En ligne <span id="adm-oncount"></span></h3><div id="adm-on"><p class="help">Chargement…</p></div></div><div class="cd"><h3>Accès par jour</h3><div id="adm-days"><p class="help">Chargement…</p></div></div>`}
 let FB_CACHE={},FB_CFGK="";
 async function admFetch(){
 const on=document.getElementById("adm-on"),dy=document.getElementById("adm-days");if(!on||!dy)return;
-const c=fbCfg(),say=t=>{on.innerHTML=dy.innerHTML='<p class="help">'+esc(t)+'</p>'};
+const c=fbCfg();if(ADMKEY&&c.sk)fbRules().then(t=>{const p=document.getElementById("fb-rules");if(p)p.textContent=t}).catch(()=>{});
+const say=t=>{on.innerHTML=dy.innerHTML='<p class="help">'+esc(t)+'</p>'};
 if(!c.db){say("Suivi non configuré : suivez la première installation ci-dessus.");return}
 if(!ADMKEY){say("Reconnectez-vous en administrateur, avec le mot de passe, pour lire le suivi.");return}
 let priv;try{priv=await crypto.subtle.importKey("pkcs8",b64d(await aesDec(ADMKEY,c.sk)),FB_EC,false,["deriveKey"])}catch(_){say("La clé de lecture ne correspond plus à votre mot de passe : cliquez sur « Enregistrer » pour en créer une nouvelle, puis publiez.");return}
@@ -2133,7 +2143,7 @@ document.addEventListener("click",e=>{
 const b=e.target.closest&&e.target.closest("#adm-a button");if(!b||!arAdmin())return;
 if(b.id==="fb-save")fbSave().catch(()=>admMsg("Impossible de créer la clé sur ce navigateur."));
 else if(b.id==="ana-ref")admFetch();
-else if(b.id==="fb-copy")navigator.clipboard.writeText(FB_RULES).then(()=>admMsg("✓ Règles copiées."),()=>admMsg("Sélectionnez le texte et copiez-le."))});
+else if(b.id==="fb-copy")navigator.clipboard.writeText(document.getElementById("fb-rules").textContent).then(()=>admMsg("✓ Règles copiées."),()=>admMsg("Sélectionnez le texte et copiez-le."))});
 /* ===== Calculateur des frais d'arbitrage : distance aller/retour x 1,20 DH + frais de fonction ===== */
 const CALC_KM=1.2;
 const CALC_FN=[["r1","1er arbitre"],["r2","2e arbitre"],["mq","Marqueur"],["jl","Juge de ligne"]];
@@ -3781,35 +3791,30 @@ try{refreshRes()}catch(_){}
 try{const ri=document.getElementById("resin-a");if(ri&&!(document.activeElement&&ri.contains(document.activeElement)))ri.innerHTML=resInHtml()}catch(_){}
 try{drawHome()}catch(_){}
 try{if(CURME&&!document.querySelector("#me-reslist .mres-f form,#me-reslist .mres-f .ef,#me-reslist .mres-f p"))meResRender(CURME)}catch(_){}}
+const fbResUrl=k=>fbCfg().db+"/resultats"+(k?"/"+encodeURIComponent(k):"")+".json";
+const fbResRead=async k=>{const r=await fetch(fbResUrl(k),{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()};
+const fbResRow=x=>{try{const S=JSON.parse(x.s).map(q=>[Math.round(+q[0]),Math.round(+q[1])]),R=resCheck(S);return R.sc?{S,sc:R.sc,n:String(x.n),r:String(x.r),t:+x.t,a:x.a}:null}catch(_){return null}};
 async function liveFetch(force){
-if(!anaUrl())return false;
+if(!fbCfg().db)return false;
 if(!force&&Date.now()-LIVE_T<10000)return true;
 LIVE_T=Date.now();
-try{const r=await fetch(liveUrl("a=rlist&t="+Date.now()),{cache:"no-store"}),d=await r.json();
-if(!Array.isArray(d.rl))return false;
-const n=Date.now(),M={};
-d.rl.forEach(x=>{const S=(x.s||[]).map(q=>[Math.round(+q[0]),Math.round(+q[1])]),R=resCheck(S);if(R.sc)M[x.k]={S,sc:R.sc,n:x.n,r:x.r,t:x.t,a:x.a}});
+try{const d=await fbResRead()||{},n=Date.now(),M={};
+Object.keys(d).forEach(k=>{const v=fbResRow(d[k]);if(v)M[k]=v});
 Object.keys(LIVE).forEach(k=>{const L=LIVE[k];if(!L.loc||n-L.t>=90000)return;const tt=o=>o&&o.a?(+o.a.r1||0)+(+o.a.r2||0):0;if(!M[k]||tt(M[k])<tt(L))M[k]=L});
 if(JSON.stringify(M)!==JSON.stringify(LIVE)){LIVE=M;liveSave();liveAfter()}
 return true}catch(_){return false}}
 function liveTry(k,rk){const v=LIVE[k];if(!v)return 0;const a=v.a||{};if(a[rk]!=null)return +a[rk]||0;return (String(v.r||"").charAt(0)==="1"?"r1":"r2")===rk?1:0}
 async function liveSend(m,S,R,o){
-const rk=m.role==="1er arbitre"?"r1":"r2",used=liveTry(m.k,rk);
-if(used>=2)return "limit";
-const sentAt=Date.now(),a={r1:liveTry(m.k,"r1"),r2:liveTry(m.k,"r2")};a[rk]=used+1;
-LIVE[m.k]={S,sc:R.sc,n:o.nom+" "+o.prenom,r:m.role,t:sentAt,a,loc:1};liveSave();liveAfter();
-if(!anaUrl())return "none";
-const q=new URLSearchParams({a:"rset",k:m.k,s:JSON.stringify(S),n:o.nom+" "+o.prenom,r:m.role});
-try{fetch(liveUrl(q.toString()),{mode:"no-cors",cache:"no-store",keepalive:true}).catch(()=>{})}catch(_){}
-let x=null;
-for(let i=0;i<3;i++){
-await new Promise(r=>setTimeout(r,2500));
-try{const r=await fetch(liveUrl("a=rlist&t="+Date.now()),{cache:"no-store"}),d=await r.json();
-if(!Array.isArray(d.rl))return "old";
-x=d.rl.find(y=>y.k===m.k)||null;
-if(x&&JSON.stringify(x.s)===JSON.stringify(S)&&(!x.a||(x.a[rk]||0)>=used+1)){await liveFetch(true);return "ok"}}catch(_){}}
-if(x){if(!x.a)return "old";await liveFetch(true);return (x.a[rk]||0)<used+1?"limit":"other"}
-return "fail"}
+const rk=m.role==="1er arbitre"?"r1":"r2",name=o.nom+" "+o.prenom;
+let cur=null,online=!!fbCfg().db;
+if(online){try{cur=await fbResRead(m.k)}catch(_){online=false}}
+const count=r=>online?+((cur&&cur.a||{})[r]||0):liveTry(m.k,r);
+const a={r1:count("r1"),r2:count("r2")};if(a[rk]>=2){await liveFetch(true);return "limit"}
+a[rk]++;
+LIVE[m.k]={S,sc:R.sc,n:name,r:m.role,t:Date.now(),a,loc:1};liveSave();liveAfter();
+if(!online)return "fail";
+try{const r=await fetch(fbResUrl(m.k),{method:"PUT",body:JSON.stringify({s:JSON.stringify(S),n:name,r:m.role,t:{".sv":"timestamp"},a})});
+if(!r.ok)return "fail";await liveFetch(true);return "ok"}catch(_){return "fail"}}
 function liveAdmHtml(){
 if(!arAdminSafe())return "";
 const rows=Object.keys(LIVE).map(k=>{
@@ -3821,12 +3826,12 @@ return rows?'<div class="cd"><h3>Résultats saisis par les arbitres</h3><p class
 document.addEventListener("click",async e=>{
 const b=e.target.closest&&e.target.closest("button[data-lv]");if(!b||!arAdmin())return;
 const k=b.dataset.k,v=LIVE[k];if(!v)return;
-const u=anaUrl(),key=anaKey();
-if(b.dataset.lv==="no"&&!(u&&key)){LIVEMSG="Pour retirer un résultat, saisissez d’abord la clé secrète du service (page Administration).";liveAfter();return}
 LIVEMSG="";
+/* retrait dans la base : réservé à l'administrateur connecté avec son mot de passe */
+const remove=async()=>{const proof=await fbProof(),r=await fetch(fbCfg().db+"/.json",{method:"PATCH",body:JSON.stringify({["preuve/"+k]:{s:proof,t:{".sv":"timestamp"}},["resultats/"+k]:null})});if(!r.ok)throw 0};
 if(b.dataset.lv==="ok"){RESULTS[k]=v.sc;SETS[k]=v.S;saveRes();saveSets();try{pendProg()}catch(_){}}
+else{try{await remove()}catch(_){LIVEMSG="Retrait impossible : connectez-vous avec le mot de passe et vérifiez que les nouvelles règles Firebase sont publiées.";liveAfter();return}}
 delete LIVE[k];liveSave();
-if(u&&key){try{await fetch(liveUrl("a=rdel&k="+encodeURIComponent(k)+"&key="+encodeURIComponent(key)),{cache:"no-store"})}catch(_){}}
 try{weekRefresh()}catch(_){liveAfter()}});
 setInterval(()=>{if(document.visibilityState==="visible")liveFetch()},45000);
 setTimeout(()=>liveFetch(true),2500);
