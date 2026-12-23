@@ -5374,7 +5374,13 @@ const top=adm?'<div class="cd"><h3>Importer les feuilles reçues</h3><p class="h
 window.fmStatus=status;
 window.fmDraw=async()=>{draw();await load();await loadPub();await loadCloud();draw()};
 /* état de l'envoi sous chaque match du profil, avec vérification dans la base */
-function status(){document.querySelectorAll("#me-rec .fm-box,#me-reslist .fm-box").forEach(el=>{
+const SHEET_MAIL="s.c.t.frmvb@gmail.com";
+/* rappel sous chaque match : la feuille peut aussi être envoyée par e-mail */
+function mailNote(){document.querySelectorAll("#me-rec [data-fm=pick],#me-reslist [data-fm=pick]").forEach(b=>{
+const card=b.closest(".mres")||b.parentElement.parentElement,m=byKey(b.dataset.k);if(!m||card.querySelector(".fm-mail"))return;
+const box=b.parentElement.parentElement.querySelector(".fm-box"),sub="Feuille de match : "+m.div+" · "+label(m),body="Bonsoir,\n\nVeuillez trouver ci-joint la feuille de match : "+m.div+" · "+label(m)+".\n\n(Pensez à joindre le fichier avant d’envoyer.)";
+(box||b.parentElement).insertAdjacentHTML("afterend",'<div class="fm-mail"><p class="help" style="margin:.6rem 0 .3rem">Ceci ne vous empêche pas d’envoyer les feuilles des matches que vous avez arbitrés à l’adresse e-mail suivante :<br><b style="user-select:all">'+SHEET_MAIL+'</b></p><div class="imp"><a class="btn alt" href="'+esc("mailto:"+SHEET_MAIL+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body))+'">Envoyer par e-mail</a></div></div>')})}
+function status(){mailNote();document.querySelectorAll("#me-rec .fm-box,#me-reslist .fm-box").forEach(el=>{
 if(el.dataset.done||el.innerHTML)return;el.dataset.done=1;const b=el.parentElement.querySelector("[data-fm=pick]"),m=b&&byKey(b.dataset.k);if(!m)return;
 const r=LOC.find(x=>x.key===m.key&&x.date===m.date&&x.a===m.a&&x.b===m.b);
 el.innerHTML=r&&r.cid?'<p class="ok" style="min-height:0;margin:.3rem 0">✓ Feuille de match envoyée le '+esc(r.sent)+'</p><div class="imp"><button type="button" class="btn alt" data-fm="check" data-k="'+esc(m.key)+'">Vérifier la réception</button></div><p class="help fm-msg" role="status"></p>':'<p class="help" style="margin:.3rem 0">Aucune feuille de match envoyée depuis cet appareil.</p>'})}
