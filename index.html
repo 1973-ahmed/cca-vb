@@ -1345,8 +1345,281 @@ function nouvHtml(){
 const li=NR.map(([t,d],i)=>`<li class="nr"><button class="thumb" type="button" data-z="${i+1}" aria-label="Agrandir : ${esc(t)}"><img src="${NRIMG[i+1]}" alt="${esc(t)}" loading="lazy"></button><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join("");
 return `<div class="cd"><h3>Nouvelles règles 2026</h3><div class="nr nr-h"><button class="thumb" type="button" data-z="0" aria-label="Agrandir la couverture"><img src="${NRIMG[0]}" alt="Volleyball rules changes being tested in 2026" loading="lazy"></button><div><b>Phase de test, pas encore des règles officielles</b><span>Le conseil d'administration de la FIVB a approuvé des tests pour la Ligue des nations 2026, les Championnats du monde U17 et les championnats continentaux 2026. Ils visent à fluidifier le jeu et à simplifier les règles. Les règles officielles en vigueur restent celles de 2025-2028, sauf communication contraire de la FRMVB.</span></div></div></div><div class="cd"><h3>Changements testés en 2026 (12)</h3><ul class="rl2">${li}</ul><p class="help">Visuels : Volleyball Nations League. Touchez une image pour l'agrandir.</p></div><div class="cd"><h3>Prochaine étape</h3><p class="help" style="margin-top:0">Selon la fédération suisse, la phase d'essai dure jusqu'au congrès de la FIVB de 2026, où l'adoption est attendue pour une entrée en vigueur au 1er janvier 2027. À confirmer par la FIVB et la FRMVB.</p><div class="imp" style="margin-top:1rem"><a class="btn" href="https://www.fivb.com/fr/le-conseil-dadministration-de-la-fivb-approuve-les-tests-de-regles-pour-les-competitions-de-2026/" target="_blank" rel="noopener">Annonce de la FIVB</a><a class="btn alt2" href="https://www.olympics.com/fr/infos/volleyball-nations-league-2026-portes-changements-plafond-nouvelles-regles-fivb-test-vnl-2026" target="_blank" rel="noopener">Détail des tests (Olympics)</a><a class="btn alt2" href="https://www.volleyball.ch/fr/actualites/regles-du-volleyball-pour-la-saison-2026-2027-eb8279a0" target="_blank" rel="noopener">Swiss Volley</a></div></div>`;
 }
+const CB_D=`@5
+1.1|Prothèse, plâtre ou attelle en jeu|4|
+1.2|Jouer avec une bague dangereuse|4|N
+1.3|Capitaine qui conteste sans cesse|5,20,21|
+1.4|Demander une vérification des positions|5|V
+@6
+1.5|L’arbitre revient sur sa décision|5,23|V
+1.6|L’entraîneur discute avec le 2e arbitre|5,21|N
+1.7|L’adjoint demande un temps mort au buzzer|5|V
+1.8|Déplacements de l’entraîneur|5|
+1.9|Entraîneur avec des béquilles||V
+1.10|Entraîneur à l’échauffement entre les sets|4,5|N
+@7
+1.11|Officiels côté adverse à l’échauffement||
+1.11.1|Personne non inscrite à l’échauffement|4|N
+1.11.2|Entraîneurs supplémentaires autour du terrain|4|N
+1.11.3|Entraîneurs qui attaquent depuis le camp adverse||N
+@8
+1.12|Maillots numérotés au-delà de 20 (compétitions FIVB)|4|V
+1.13|Deux libéros aux tenues différentes|19|V
+1.14|Manchons de couleurs différentes|4|
+1.15|Vêtements par-dessus la tenue||
+@9
+2.1|Passeur en l’air au moment du service|7|N
+2.2|Pied dans le camp adverse au service|1,7|V
+2.3|Mauvais serveur annoncé à une équipe||
+2.4|Cinq ou sept joueurs sur le terrain|7,12|
+@10
+2.5|Faute de rotation et balle dehors|7|
+2.6|Pied en zone libre au service|7|N
+2.7|Talon et pointe de pied à la réception|1,7|V
+2.8|Positions de l’équipe au service|1,7|V
+@11
+3.1|Quand le ballon devient-il « dehors » ?|10|
+3.2|Frappe paume vers le haut|9|V
+3.3|Contacts successifs en première touche|9,14|V
+3.4|Ballon redirigé par le contreur|9|
+3.5|Attaque à deux mains accompagnée|9|N
+@12
+3.6|Appui hors de son terrain pour jouer|9,10|V
+3.7|Spectateur gênant hors de l’aire de jeu|9|
+3.8|Exploit défensif et léger double contact||
+3.9|Retour du ballon par l’espace extérieur|10|V
+3.10|Jouer au-dessus de la table de marque|9|V
+@13
+3.11|Signal du juge de ligne, ballon hors passage|8,9,10,29|
+3.12|Passe et contre dans l’espace adverse|9|N
+3.13|L’entraîneur attrape un ballon jouable|10|N
+3.13.1|Gêne pendant une course sous le filet|10|
+@14
+3.13.2|Ballon touchant antenne et bande|8,22|
+3.13.3|Bande latérale sans toucher l’antenne|8,22|
+3.13.4|Ballon joué dans la zone libre adverse|8,9,10|
+3.14|Contreur sur les pieds de l’attaquant|11|N
+@15
+3.15|Tout contact est-il une gêne ?|11|
+3.16|Corps au sol dans le camp adverse, sans gêne|11|V
+3.17|Gêne dans le terrain adverse|7|N
+3.18|Pied entier sur la ligne latérale adverse|11|N
+3.19|Contact simultané au-dessus du filet|9|
+@16
+3.20|Le filet poussé vient toucher le contreur|11|V
+3.21|Toucher le filet après l’action|11|V
+3.22|Toucher le filet en tentant de contrer|11|N
+3.23|Bande du haut touchée au contre|11|N
+3.24|Filet effleuré hors antenne|11|V
+3.25|S’appuyer sur le filet|11|N
+3.26|Passeur poussé dans le filet|11|N
+3.27|Cheveux dans le filet, sans influence|11|V
+@17
+3.27.1|Bras adverse poussé dans le filet||
+3.27.2|Contre collectif : partenaire au filet|11|N
+3.27.3|Pénétration sous le filet qui surprend|11|
+@18
+3.27.4|Ballon frappé à travers le filet|11|N
+3.27.5|Contreur touché par le filet poussé|11|V
+3.27.6|Contact bras contre bras près du filet|11|
+@19
+3.28|Quand signaler un mauvais serveur ?|7,12,27|
+3.29|Le bon serveur remplace le mauvais à temps|12|V
+3.30|Attraper un service qui ne peut plus passer|12|V
+3.31|Service sauté à deux mains|12|N
+3.31.1|Service qui traverse un trou du filet|8,10,12|
+@20
+3.31.2|Bras levés au service (écran)|12|N
+3.32|Passe d’un arrière devenue attaque|13|N
+3.33|Contrer une 2e touche qui file vers le camp|13,14|V
+3.34|Attaque d’un arrière non achevée|9,13|V
+3.35|Attaque du service derrière la ligne d’attaque|13,19|V
+@21
+3.35.1|Passe haute du libéro en zone avant puis attaque|13,19|N
+3.36|Passeur arrière au contre|14|N
+3.37|Contre et attaque simultanés|14|V
+3.38|Contrer une passe adverse|14|N
+3.39|Contrer un contre|14|V
+@22
+3.40|Seconde action après un contre partenaire|11,14|N
+3.41|Geste de contre sur une réception de son équipe||V
+3.42|Contacts multiples au contre|9,14|V
+3.43|Attaque et contre fautifs d’arrières|13,14|
+3.44|Arrière touché, plus bas que le filet|9,14|
+3.45|Contact bas, main au-dessus du filet|9,14|
+3.46|Retouche après être redescendu|9,14|
+@23
+3.47|Attaque arrière contre tentative de contre du libéro|19|
+3.48|Ballon contré qui repasse sous le filet||
+3.49|Contact par les cheveux du contreur||
+3.50|Attraper et rabattre au contre|9|N
+3.51|Deux contacts de contre au filet||V
+@24
+3.52|Jambe du contreur et ballon rabattu||
+3.53|Contre dos au filet||
+3.54|Attaque puis reprise par le même joueur||N
+@25
+4.1|Deux entrants, un seul remplacement|15,16|
+4.2|Le second remplaçant arrive en retard|15|
+4.3|Remplacement après un arrêt pour blessure||N
+4.4|Nouvelle demande avant la fin de l’échange|15|N
+@26
+4.5|Mauvaise plaquette|15,16|N
+4.6|Remplaçant qui entre au coup de sifflet|15,16|N
+4.7|Numéro demandé différent de la plaquette|16|
+4.8|Se passer de plaquettes avec les tablettes|15|V
+@27
+4.9|Autre demande après un remplacement exceptionnel|15|V
+4.10|Blessure du joueur entré|15|
+4.11|Expulsé sans remplacement légal|15|
+4.12|Blessé avant le match|7|
+@28
+4.13|Six changements faits et joueur illégal|15|
+4.14|Deux entrants au sixième remplacement|15,16|
+4.15|Une demande légale et une illégale|15,16|
+4.16|Refus par erreur corrigé par l’arbitre||
+4.17|Le joueur refuse de sortir|16,23|
+@29
+4.18|Feuille de positions différente du terrain|7|
+4.19|L’entraîneur change d’avis|15,16|
+4.20|Entrée après le coup de sifflet|15,16|
+4.21|Buzzer actionné par erreur|15|
+4.22|Joueur non inscrit sur le terrain|4,5,7,15|
+@30
+4.23|Deux demandes après une pénalité|6,15|V
+4.24|Libéro sur la fiche de positions|7|
+4.25|Nouvelle demande après pénalité de retard|6,15|V
+4.26|Double remplacement sans retard||V
+4.26.1|Entrer avec un maillot d’échauffement|15|N
+4.27|Modifier la durée du temps mort|15|V
+@31
+4.28|Deux demandes de remplacement au même arrêt|15,27|N
+4.29|Troisième temps mort accordé|15,16,27|
+4.30|Demande non fondée après un retard|15,16|V
+4.30.1|Redemander après un refus sanctionné|15|N
+@32
+4.31|Jouer avec un saignement de nez|4,15,17|N
+4.32|Libéro blessé qui se rétablit|15,17|V
+4.33|Blessure pendant un remplacement|15|
+@33
+4.34|Capitaine blessé avant le match|4,5|
+4.35|Blessé incapable de sortir par la zone|15,17|
+4.36|Joueurs au sol en plein échange|17|
+4.37|Chute simulée|17|
+@34
+4.38|Équipe lente à revenir|6,16|
+4.39|Regroupement sur le terrain|16|
+4.40|Refus de jouer sur sol mouillé|1,5,6,16|
+@35
+4.41|Équipe partie aux vestiaires|4,6,18|
+4.42|Spectateurs qui interrompent le match|17|
+4.43|Équipe qui quitte le terrain|1,5,6,16|
+4.44|Ballon contre une caméra|17|
+@36
+4.45|Chaussure perdue|17|
+4.46|Collision avec la chaise d’arbitre|17|
+4.47|Supporters au bord du terrain|23|
+4.48|Second ballon sur le terrain|17|
+@37
+4.49|L’entraîneur intercepte une attaque|17|
+@38
+5.1|Libéro entrant après le contrôle des positions|19,24|V
+5.2|Expulsion sans remplacement restant|6,15|
+5.3|Libéro en remplacement d’un blessé|15,17|N
+5.4|Libéro expulsé du set|6,19|
+5.5|Échange libéro et remplacement en même temps|15,19|V
+@39
+5.6|Échange libéro après le sifflet|19|
+5.7|Échange libéro illégal vu avant le service|19,23|
+5.8|Redésigner le joueur remplacé|19|
+5.9|Être à la fois entraîneur et libéro|5|V
+5.10|Libéro capitaine en jeu|5|V
+5.11|Sortie brève corrigée|19|
+@40
+5.12|Libéro oublié en position 4|19,28|
+5.13|Deux échanges sans échange de jeu|19,23|N
+5.14|Retour du libéro après un échange interrompu|19|N
+5.15|Libéro blessé qui revient aussitôt|19|N
+5.16|Libéro blessé assis sur le banc|19|V
+@41
+5.17|Deux échanges au même arrêt|6,19|
+5.18|Libéro souffrant|19|
+5.19|Numéro du libéro mal inscrit|19|
+5.20|Libéro sans tenue distincte|19|
+5.21|Saut du libéro sous le haut du filet|14|V
+5.22|Retour après un retard au service|6,19|V
+@42
+5.23|Qui peut devenir le nouveau libéro ?|19|
+5.24|Libéro proposé en remplaçant|15,16,19|N
+5.25|Deux libéros déclarés inaptes|19|V
+5.26|Passe du libéro à une main puis attaque|13,19|
+5.27|Passe du libéro en appui avant puis attaque|13,19|N
+@43
+6.1|Carton jaune direct|21|
+6.2|Tromperie au filet|21|
+6.3|Gestes de dépit de l’entraîneur|5,21|
+6.4|Pénalité entre deux sets|21|
+@44
+6.5|Filet tiré après l’échange|21|
+6.6|Protestation véhémente après avertissement|21|
+6.7|Faute mineure après une expulsion|21|
+6.8|Où va le joueur expulsé ?|21|
+6.9|Entraîneur qui attaque le 2e arbitre|21|
+@45
+6.10|Conduite du capitaine après le match||
+6.11|Libéro remplaçant disqualifié|6,15,21|
+@46
+7.1|Entraîneur qui distrait le marqueur|23|
+7.2|S’asseoir par terre à l’échauffement|4,24|V
+7.3|Interroger le marqueur sur l’adversaire|27|N
+7.4|Réclamation écrite non annoncée|5,23|N
+7.5|Corriger une décision après le set||V
+7.6|Remplacement après un temps mort refusé|15,16,24|V
+7.7|Temps mort au fond de la zone libre|15|N
+@47
+7.8|Adjoint au bord du terrain|5|N
+7.9|L’entraîneur interroge sur le serveur|5|V
+7.10|Le 1er arbitre siffle la position en réception|23|N
+@48
+8.1|Ralentissement volontaire du jeu||
+8.2|Serviette tombée sur le terrain|17|
+8.3|Reprise sur un autre terrain après une panne|17|
+@49
+8.4|Saisir la chaise pour tourner, sans jouer en appui|9|V
+@50
+9.1|Panne du casque de l’arbitre challenge||
+9.9|L’adversaire reconnaît sa faute||`;
+const CB_CH=["Les participants","Format de jeu","Actions de jeu","Interruptions et retards","Le libéro","Conduite des participants","Les arbitres","Cas spéciaux","Technologie (sélection)"];
+const CB_RG={1:"Aire de jeu",4:"Équipes",5:"Responsables des équipes",6:"Gagner un point, un set, le match",7:"Structure du jeu",8:"Ballon en jeu et dehors",9:"Jouer le ballon",10:"Ballon au filet",11:"Joueur au filet",12:"Service",13:"Attaque",14:"Contre",15:"Interruptions",16:"Retardements",17:"Interruptions exceptionnelles",18:"Intervalles",19:"Libéro",20:"Conduite requise",21:"Conduite incorrecte",22:"Corps arbitral",23:"1er arbitre",24:"2e arbitre",27:"Marqueur",28:"Marqueur assistant",29:"Juges de ligne",0:"Sans règle indiquée"};
+const CB_PDF="https://inside.cev.eu/media/n40ey4ap/casebook-2025.pdf";
+function cbCases(){let p=0;return CB_D.split("\n").flatMap(l=>{if(l[0]==="@"){p=l.slice(1);return[]}const[n,t,r,v]=l.split("|");return[{n,t,p,v,r:r?r.split(","):[]}]})}
+function cbList(by){
+const all=cbCases(),keys=by==="r"?Object.keys(CB_RG).sort((a,b)=>(+a||99)-(+b||99)):CB_CH.map((_,i)=>i+1);
+return keys.map(k=>{const L=all.filter(c=>by==="r"?(+k?c.r.includes(String(k)):!c.r.length):c.n.split(".")[0]==k);
+if(!L.length)return"";
+const title=by==="r"?CB_RG[k]:CB_CH[k-1],tag=by==="r"?(+k?"Règle "+k:"Autres"):"Chapitre "+k;
+return `<details class="cb-g"><summary><span class="cb-k">${tag}</span><span class="cb-t">${title}</span><span class="cb-c">${L.length} cas</span></summary><ul>${L.map(c=>`<li data-s="${esc(cbNorm(c.n+" "+c.t+" "+c.r.map(x=>"règle "+x).join(" ")))}"><span class="cb-n">${c.n}</span><div class="cb-m"><span>${c.t}</span><small>${c.r.length?"Règles "+c.r.join(", "):""}</small></div><div class="cb-a">${c.v?`<button type="button" class="cb-v" data-v="${c.v}">Voir la décision</button>`:""}<a href="${CB_PDF}#page=${c.p}" target="_blank" rel="noopener">Lire p. ${c.p}</a></div></li>`).join("")}</ul></details>`}).join("")}
+function cbNorm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g,"")}
+function cbFilter(root){const q=cbNorm(root.querySelector(".cb-q").value.trim());let n=0;
+root.querySelectorAll(".cb-g").forEach(g=>{let h=0;g.querySelectorAll("li").forEach(li=>{const ok=!q||(/^\d+\.[\d.]*$/.test(q)?li.dataset.s.startsWith(q):li.dataset.s.includes(q));li.hidden=!ok;if(ok)h++});g.hidden=!h;g.open=!!q&&h>0;n+=h});
+root.querySelector(".cb-st").textContent=q?(n?"Résultats affichés ci-dessous":"Aucun cas trouvé. Essayez « filet », « libéro » ou un numéro comme 3.27."):""}
+document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches(".cb-q"))cbFilter(e.target.closest(".cb"))});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".cb button");if(!b)return;const root=b.closest(".cb");
+if(b.dataset.by){root.querySelectorAll("[data-by]").forEach(x=>x.setAttribute("aria-pressed",x===b));root.querySelector(".cb-l").innerHTML=cbList(b.dataset.by);cbFilter(root)}
+else if(b.dataset.v){b.textContent=b.dataset.v==="V"?"Autorisé":"Non autorisé";b.classList.add(b.dataset.v==="V"?"ok":"no")}});
 function caseHtml(){
-return `<div class="cd"><h3>Volleyball Casebook, 2025 edition</h3><p class="help" style="margin-top:0">A collection of plays with official rulings approved by the FIVB Rules of the Game and Refereeing Commission (58 pages). The rulings clarify the spirit and meaning of the Official Rules and are the official interpretations to be followed in competitions. The Casebook is based on the 2025-2028 rule text.</p><div class="imp" style="margin-top:1rem"><a class="btn" href="https://inside.cev.eu/media/n40ey4ap/casebook-2025.pdf" target="_blank" rel="noopener">Open the 2025 Casebook (PDF)</a><a class="btn alt2" href="https://www.fivb.com/volleyball/the-game/official-volleyball-rules/" target="_blank" rel="noopener">Official rules (FIVB website)</a></div><p class="help">Document in English, hosted by the CEV. It opens in a new tab.</p></div>`;
+return `<div class="cb"><style>
+.cb{container-type:inline-size}.cb header{background:#0f4d33;color:#fff;border-radius:16px;padding:1.4rem}.cb header h3{margin:0 0 .4rem;font-size:1.6rem;color:#fff}.cb header p{margin:0 0 .8rem;max-width:60ch}.cb header a{color:#fff;text-decoration:underline;margin-right:1rem}
+.cb-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.cb .cb-q{flex:1 1 15rem;padding:.7rem;border:1px solid #8886;border-radius:10px;font:inherit;background:transparent;color:inherit}
+.cb button{font:inherit;cursor:pointer;border:1px solid #8886;border-radius:99px;background:transparent;color:inherit;padding:.45rem .9rem}.cb button[aria-pressed=true]{background:#0f6b3e;border-color:#0f6b3e;color:#fff}
+.cb-g{border-bottom:1px solid #8884}.cb-g summary{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;padding:.9rem .2rem;cursor:pointer}.cb-k{color:#1a9c62;font-weight:700;min-width:6.5rem}.cb-t{font-weight:700;font-size:1.1rem;flex:1}.cb-c{opacity:.7}
+.cb ul{list-style:none;margin:0 0 1rem;padding:0}.cb li{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;padding:.6rem .2rem;border-top:1px dashed #8884}.cb li[hidden]{display:none}
+.cb-n{font-weight:700;min-width:3.6rem}.cb-m{flex:1 1 12rem;display:flex;flex-direction:column}.cb-m small{opacity:.65}.cb-a{display:flex;gap:.7rem;align-items:center}.cb-a a{color:inherit}
+.cb button.ok{background:#0f6b3e;border-color:#0f6b3e;color:#fff}.cb button.no{background:#b3202a;border-color:#b3202a;color:#fff}
+</style><header><h3>Casebook 2025 : que décide l’arbitre ?</h3><p>Choisissez un cas, faites votre choix, puis vérifiez la décision. Les intitulés sont des résumés en français : seul le texte officiel, en anglais, fait foi.</p><a href="${CB_PDF}" target="_blank" rel="noopener">Casebook complet (PDF)</a><a href="https://www.fivb.com/volleyball/the-game/official-volleyball-rules/" target="_blank" rel="noopener">Règles officielles</a></header>
+<div class="cb-bar"><input class="cb-q" type="search" placeholder="Rechercher : libéro, filet, 3.27…" aria-label="Rechercher un cas"><button type="button" data-by="c" aria-pressed="true">Par chapitre</button><button type="button" data-by="r" aria-pressed="false">Par règle</button></div>
+<p class="cb-st" role="status"></p><div class="cb-l">${cbList("c")}</div>
+<p>Cas 8.5 à 8.7 et 9.2 à 9.8 : <a href="${CB_PDF}#page=49" target="_blank" rel="noopener" style="color:inherit">à consulter dans le PDF</a>.</p></div>`;
 }
 /* --- Notes : export PDF (pages dessinées sur canvas, compatible arabe, assemblées sans bibliothèque) --- */
 function pdfFromJpegs(pages){
