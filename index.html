@@ -2427,7 +2427,7 @@ feuilles:{".read":true,idx:{"$id":{".write":FB_NEW,".validate":"newData.hasChild
 resultats:{".read":true,"$k":{".write":"newData.exists() || "+proof,".validate":"newData.hasChildren(['s','n','r','t','a']) && newData.child('s').val().length < 80 && newData.child('n').val().length < 80 && "+n("newData","r1")+" <= 2 && "+n("newData","r2")+" <= 2 && ((!data.exists() && "+sum("newData")+" === 1) || (data.exists() && "+n("newData","r1")+" >= "+n("data","r1")+" && "+n("newData","r2")+" >= "+n("data","r2")+" && "+sum("newData")+" === "+sum("data")+" + 1))"}},
 profils:{self:{"$t":{".read":true,".write":"newData.exists()",".validate":"newData.hasChildren(['t','iv','d']) && newData.child('d').val().length < 60000"}},adm:{".read":true,"$i":{".write":"newData.exists()",".validate":"newData.hasChildren(['t','k','iv','d']) && newData.child('d').val().length < 30000"}}},
 reserves:{".read":true,"$id":{".write":FB_NEW,".validate":"newData.hasChildren(['t','k','iv','d']) && newData.child('d').val().length < 20000"}},
-indispo:{".read":true,"$w":{"$k":{".write":"newData.exists()",".validate":"newData.hasChildren(['n','j','t']) && newData.child('n').val().length < 60 && newData.child('j').val().matches(/^(sam|dim|we|non)$/) && ((now % 604800000 >= 601200000 || now % 604800000 < 345600000) || newData.parent().parent().parent().child('preuve/'+$k+'/t').val() === now)"}}},
+indispo:{".read":true,"$w":{"$k":{".write":"newData.exists()",".validate":"newData.hasChildren(['n','j','t']) && newData.child('n').val().length < 60 && newData.child('j').val().matches(/^(sam|dim|we|non)$/) && ((now % 604800000 >= 82740000 && now % 604800000 < 345600000) || newData.parent().parent().parent().child('preuve/'+$k+'/t').val() === now)"}}},
 preuve:{"$k":{".write":"newData.child('s').val() === '"+S+"'"}}
 }},null,2)}
 function fbCfg(){let l=null;try{l=JSON.parse(localStorage.getItem("fb-cfg-v1")||"null")}catch(_){}const c=l||ANA_CFG;return{db:c.db||"",pk:c.pk||"",sk:c.sk||"",fpk:c.fpk||"",fsk:c.fsk||"",dsk:c.dsk||"",dsalt:c.dsalt||""}}
@@ -3114,8 +3114,8 @@ const weSame=(u,sun)=>weId(weSunOf(u))===weId(sun);
 const weWhen=r=>{const j=r.j||"we",sun=new Date(weSunOf(r.u)),sat=new Date(weSunOf(r.u)-864e5);return j==="sam"?"Samedi "+weDate(sat):j==="dim"?"Dimanche "+weDate(sun):"Week-end entier ("+weDate(sat)+" et "+weDate(sun)+")"};
 let WE_FB={};
 /* déclaration ouverte du vendredi 00h00 au dimanche 23h59 (heure du Maroc) */
-const weOpen=()=>["Thu","Fri","Sat","Sun"].includes(new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Casablanca",weekday:"short"}).format(Date.now()));
-const WE_CLOSED="La déclaration est ouverte uniquement du jeudi au dimanche à 23h59.";
+const weOpen=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Casablanca",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(Date.now()).map(x=>[x.type,x.value]));return["Fri","Sat","Sun"].includes(p.weekday)||(p.weekday==="Thu"&&p.hour==="23"&&p.minute==="59")};
+const WE_CLOSED="La déclaration est ouverte du jeudi à 23h59 au dimanche à 23h59.";
 async function weSend(a,j,sun=weNextSun()){const adm=arAdmin()&&!!ADMKEY;if(!fbCfg().db||(!adm&&!weOpen()))return false;
 const k=weKey(a),x={n:pname(a).slice(0,58),g:a.niveau||"",v:a.ville||"",j,t:{".sv":"timestamp"}};
 try{let r;
@@ -3123,7 +3123,7 @@ try{let r;
 if(adm){const sk=k.replace(/[.#$\[\]\/]/g,"_");r=await fetch(fbCfg().db+"/.json",{method:"PATCH",body:JSON.stringify({["preuve/"+sk]:{s:await fbProof(),t:{".sv":"timestamp"}},["indispo/"+weId(sun)+"/"+sk]:x})})}
 else r=await fetch(weUrl(k,sun),{method:"PUT",body:JSON.stringify(x)});
 if(!r.ok)return false}catch(_){return false}
-WE_FB[weId(sun)+"|"+k]={...x,id:k,u:weExp(sun)};WE_LIST=weMerge();weAfter();return true}
+WE_FB[weId(sun)+"|"+k]={...x,id:k,u:weExp(sun),t:Date.now()};WE_LIST=weMerge();weAfter();return true}
 const WE_ADM_KEY="we-adm-v2";
 function weAdm(){let o=null;try{o=JSON.parse(localStorage.getItem(WE_ADM_KEY)||"null")}catch(_){}
 if(!o||typeof o!=="object"||Array.isArray(o)){o={};WEEKEND_PUB.forEach(x=>{if(x&&x.id)o[x.id]=x})}
@@ -3133,9 +3133,11 @@ var WE_LIVE=null,WE_LIVE_T=0;
 function weBase(){const n=Date.now();return(arAdminSafe()?Object.values(weAdm()):(WE_LIVE||WEEKEND_PUB).slice()).map(weNorm).filter(x=>x&&x.u>n)}
 async function weLive(){if(arAdminSafe()||Date.now()-WE_LIVE_T<600000)return;WE_LIVE_T=Date.now();
 try{const r=await fetch(location.href.split("#")[0].split("?")[0]+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return;const t=await r.text(),q=arrConst(t,"WEEKEND_PUB");if(!q)return;const a=JSON.parse(t.slice(q.start,q.end));if(Array.isArray(a)){WE_LIVE=a;WE_LIST=weMerge([]);weAfter()}}catch(_){}}
+/* la liste d'un week-end est retirée le jeudi qui le précède à 23h30 ; un ajout fait ensuite par l'administrateur reste affiché */
+function weGone(x){const d=new Date(weSunOf(x.u));d.setDate(d.getDate()-3);d.setHours(23,30,0,0);const c=d.getTime();return Date.now()>=c&&(+x.t||0)<c}
 function weMerge(){const n=Date.now(),m={},q=x=>x.id+"|"+weId(weSunOf(x.u));(WE_LIVE||WEEKEND_PUB).map(weNorm).filter(x=>x&&x.u>n).forEach(x=>{m[q(x)]=x});
 Object.values(WE_FB).forEach(x=>{if(x.u<=n)return;if(x.j==="non")delete m[q(x)];else m[q(x)]=x});
-return Object.values(m).sort((x,y)=>x.u-y.u||fr(x.n,y.n))}
+return Object.values(m).filter(x=>!weGone(x)).sort((x,y)=>x.u-y.u||fr(x.n,y.n))}
 function wePubOut(){const n=Date.now();return Object.values(weAdm()).map(weNorm).filter(x=>x&&x.u>n).sort((x,y)=>fr(x.n,y.n))}
 async function weFetch(force){
 if(!force&&WE_LIST&&Date.now()-WE_T<8000){weAfter();return WE_LIST}
@@ -3143,7 +3145,7 @@ WE_T=Date.now();WE_ERR="";if(!WE_LIST){WE_LIST=weMerge();weAfter()}weLive();
 if(fbCfg().db){try{const got={};
 for(const back of[-7,0,7,14]){const d0=new Date(weThisSun());d0.setDate(d0.getDate()+back);const sun=d0.getTime(),u=weExp(sun);if(u<=Date.now())continue;
 const r=await fetch(weUrl("",sun),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json()||{},w=weId(sun);
-Object.keys(d).forEach(k=>{const x=d[k];if(x&&(WE_DAYS[x.j]||x.j==="non"))got[w+"|"+k]={id:k,n:String(x.n),g:String(x.g||""),v:String(x.v||""),j:x.j,u}})}
+Object.keys(d).forEach(k=>{const x=d[k];if(x&&(WE_DAYS[x.j]||x.j==="non"))got[w+"|"+k]={id:k,n:String(x.n),g:String(x.g||""),v:String(x.v||""),j:x.j,u,t:+x.t||0}})}
 WE_FB=got}catch(_){WE_ERR="net"}}
 WE_LIST=weMerge();weAfter();return WE_LIST}
 function weBadge(a){return (WE_LIST||[]).filter(x=>x.id===weKey(a)).map(r=>'<span class="wkb">Indisponible : '+esc(weWhen(r))+'</span>').join(" ")}
@@ -3153,7 +3155,7 @@ let body;
 if(L===null)body='<p class="help" style="margin:0">Chargement…</p>';
 else if(WE_ERR==="old")body='<p class="help" style="margin:0">⚠ Le service de la commission n’est pas encore à jour : les indisponibilités ne peuvent pas être affichées. '+(ad?'Copiez le nouveau script (page Administration, « Comment installer le service »), puis redéployez-le.':'Prévenez l’administrateur.')+'</p>';
 else if(!L.length)body='<p class="help" style="margin:0">'+(WE_ERR==="net"?'Impossible de joindre le service pour le moment.':'Aucune indisponibilité déclarée.')+'</p>';
-else body='<p class="help" style="margin-top:0"><b>'+n+' arbitre'+(n>1?'s':'')+' indisponible'+(n>1?'s':'')+'</b> : à prendre en compte dans les désignations. Chaque ligne reste affichée jusqu’au jeudi qui suit son week-end.</p><div class="tw"><table class="wtb"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:15%"><col style="width:17%"><col style="width:19%"><col style="width:13%"></colgroup><thead><tr><th>N°</th><th>Nom et prénom</th><th>Grade</th><th>Ville</th><th>Indisponibilité</th><th>Statut</th></tr></thead><tbody>'+L.map((r,i)=>'<tr class="wer"><td>'+(i+1)+'</td><td><b>'+esc(r.n)+'</b></td><td>'+esc(r.g||"—")+'</td><td>'+esc(r.v||"—")+'</td><td>'+esc(weWhen(r))+'</td><td><span class="wkb">Indisponible</span></td></tr>').join("")+'</tbody></table></div>';
+else body='<p class="help" style="margin-top:0"><b>'+n+' arbitre'+(n>1?'s':'')+' indisponible'+(n>1?'s':'')+'</b> : à prendre en compte dans les désignations. La liste d’un week-end est retirée le jeudi qui le précède à 23h30.</p><div class="tw"><table class="wtb"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:15%"><col style="width:17%"><col style="width:19%"><col style="width:13%"></colgroup><thead><tr><th>N°</th><th>Nom et prénom</th><th>Grade</th><th>Ville</th><th>Indisponibilité</th><th>Statut</th></tr></thead><tbody>'+L.map((r,i)=>'<tr class="wer"><td>'+(i+1)+'</td><td><b>'+esc(r.n)+'</b></td><td>'+esc(r.g||"—")+'</td><td>'+esc(r.v||"—")+'</td><td>'+esc(weWhen(r))+'</td><td><span class="wkb">Indisponible</span></td></tr>').join("")+'</tbody></table></div>';
 return '<div class="cd wkd"><h3><img class="wkico" src="'+WE_ICO+'" alt="" width="30" height="30"> ⚠ Alerte · arbitres indisponibles'+''+(n?' <span class="wkn">'+n+'</span>':'')+'</h3>'+body+'</div>'}
 const weDelWrap=()=>'<div class="we-box">'+weDelBox()+'</div>';
 function weTopFill(){["we-top","we-al"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=""})}
@@ -3241,7 +3243,7 @@ return '<div class="cd"><h3>Alerte · modifications des rencontres du week-end</
 +(up.length?'<div class="alg">'+up.map(x=>alCard(x.a,x.i,admin)).join("")+'</div>':'<div class="cd"><p class="help">Aucune modification d’horaire annoncée pour le moment.</p></div>')
 +(pa.length?'<details><summary>Archives des alertes ('+pa.length+')</summary><div class="alg">'+pa.map(x=>alCard(x.a,x.i,admin)).join("")+'</div></details>':'')}
 function weInactHtml(){const L=WE_LIST;if(!L||!L.length)return"";const n=L.length,u=Math.max(...L.map(x=>x.u));
-return '<div class="cd wkd"><h3><img class="wkico" src="'+WE_ICO+'" alt="" width="30" height="30"> ⚠ Arbitres indisponibles <span class="wkn">'+n+'</span></h3><p class="help" style="margin-top:0">Chaque ligne indique son week-end et reste affichée jusqu’au jeudi qui le suit.</p><div class="tw"><table class="wtb"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:15%"><col style="width:17%"><col style="width:19%"><col style="width:13%"></colgroup><thead><tr><th>N°</th><th>Nom et prénom</th><th>Grade</th><th>Ville</th><th>Indisponibilité</th><th>Statut</th></tr></thead><tbody>'+L.map((r,i)=>'<tr class="wer"><td>'+(i+1)+'</td><td><b>'+esc(r.n)+'</b></td><td>'+esc(r.g||"—")+'</td><td>'+esc(r.v||"—")+'</td><td>'+esc(weWhen(r))+'</td><td><span class="wkb">Indisponible</span></td></tr>').join("")+'</tbody></table></div></div>'}
+return '<div class="cd wkd"><h3><img class="wkico" src="'+WE_ICO+'" alt="" width="30" height="30"> ⚠ Arbitres indisponibles <span class="wkn">'+n+'</span></h3><p class="help" style="margin-top:0">Chaque ligne indique son week-end. La liste d’un week-end est retirée le jeudi qui le précède à 23h30.</p><div class="tw"><table class="wtb"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:15%"><col style="width:17%"><col style="width:19%"><col style="width:13%"></colgroup><thead><tr><th>N°</th><th>Nom et prénom</th><th>Grade</th><th>Ville</th><th>Indisponibilité</th><th>Statut</th></tr></thead><tbody>'+L.map((r,i)=>'<tr class="wer"><td>'+(i+1)+'</td><td><b>'+esc(r.n)+'</b></td><td>'+esc(r.g||"—")+'</td><td>'+esc(r.v||"—")+'</td><td>'+esc(weWhen(r))+'</td><td><span class="wkb">Indisponible</span></td></tr>').join("")+'</tbody></table></div></div>'}
 function woNextSun(){return weOpen()?weCycleSun():weCycleSun()+7*864e5}
 function woPaint(){const el=document.getElementById("me-wo");if(!el)return;const a=curMe();
 if(!a||a._deleg||a.retire||a.indispo){el.innerHTML="";return}
