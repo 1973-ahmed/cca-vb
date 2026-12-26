@@ -862,7 +862,7 @@ const curComp=()=>{if(COMPS.some(c=>c.lg===CSEL))return CSEL;const c=COMPS.find(
 const ew=()=>{const c=curWeek();if(c!==100)return c;const r=weeksList().filter(n=>n<100);return r.length?r[r.length-1]:1};
 const isBarView=()=>CSEL==="bar";
 const inComp=P=>isBarView()?(!!P.bar&&barN(P)===ew()):(!P.bar&&weekNum(P)===ew()&&lgOf(P)===curComp());
-function compBar(){const bv=isBarView();return `<div class="wkbar compbar" role="group" aria-label="Choisir la compétition">${[["cdth","Coupe du Trône Hommes"],["cdtd","Coupe du Trône Dames"]].map(([k,t])=>`<button type="button" class="wkchip${CSEL===k?" on":""}" data-csel="${k}" aria-pressed="${CSEL===k}">${t}</button>`).join("")}${COMPS.map(c=>`<button type="button" class="wkchip${!bv&&!String(CSEL).startsWith("cdt")&&c.lg===curComp()?" on":""}" data-csel="${c.lg}" aria-pressed="${!bv&&!String(CSEL).startsWith("cdt")&&c.lg===curComp()}">${c.titre}</button>`).join("")}<button type="button" class="wkchip${bv?" on":""}" data-csel="bar" aria-pressed="${bv}">Barrage</button></div>`}
+function compBar(){const bv=isBarView();return `<div class="wkbar compbar" role="group" aria-label="Choisir la compétition">${COMPS.map(c=>`<button type="button" class="wkchip${!bv&&c.lg===curComp()?" on":""}" data-csel="${c.lg}" aria-pressed="${!bv&&c.lg===curComp()}">${c.titre}</button>`).join("")}<button type="button" class="wkchip${bv?" on":""}" data-csel="bar" aria-pressed="${bv}">Barrage</button></div>`}
 function pdfButtons(){const seen=[];PROGS.filter(inComp).forEach(P=>{if(!seen.some(x=>x.lg===lgOf(P)))seen.push({lg:lgOf(P),titre:P.titre})});return seen.map(x=>`<button class="btn alt" type="button" data-pdf="${x.lg}" data-det="1">Export PDF avec détail — ${x.titre}</button><button class="btn alt" type="button" data-pdf="${x.lg}" data-det="0">Export PDF sans détail — ${x.titre}</button><button class="btn alt" type="button" data-pdf="${x.lg}" data-det="2">Export PDF totaux seulement — ${x.titre}</button>`).join("")}
 function isAdmin(){try{return !(typeof ADMENC!=="undefined"&&ADMENC)||!!ADMKEY}catch(_){return false}}
 function weekBar(prog){const w=weeksList().filter(n=>n<100),cw=ew();return `<div class="wkbar" role="group" aria-label="Choisir la semaine">${w.map(n=>`<button type="button" class="wkchip${n===cw?" on":""}" data-wsel="${n}" aria-pressed="${n===cw}">Week ${n}</button>`).join("")}</div>`}
@@ -1251,7 +1251,6 @@ return o;
 }
 function lieuShow(P,l){const g=lgOf(P);if((g==="1h"||g==="1d")&&String(l).includes("·")){const p=String(l).split("·").map(x=>x.trim());return p.slice(1).join(" · ")+" · "+p[0]}return l}
 function progHtml(){
-if(String(CSEL).startsWith("cdt"))return compBar()+(window.cdtPoster?cdtPoster(CSEL==="cdtd"?"d":"h"):"");
 const card=P=>`<div class="sch ${P.cls}${(P.grp||P.matchs.length>=6)?" two":""}"><h2>${esc(P.titre)}</h2><div class="wk">${esc(P.sous)}</div><div class="dt">${esc(P.date)}</div>${((L)=>P.grp?'<div class="cols">'+P.grp.map((g,gi)=>{const gs=P.matchs.length/P.grp.length;return '<div class="col"><div class="gh">'+esc(g)+'</div>'+L.slice(gi*gs,(gi+1)*gs).join("")+'</div>'}).join("")+'</div>':P.matchs.length>=6?'<div class="cols"><div class="col">'+L.slice(0,Math.ceil(L.length/2)).join("")+'</div><div class="col">'+L.slice(Math.ceil(L.length/2)).join("")+'</div></div>':L.join(""))(P.matchs.map(([h,a,b,lieu],i)=>{const r=getRes(P.id+i),sv=r?getSets(P.id+i):null;return `<div class="t">Match ${mno(P,i)} · ${esc(h)}</div><div class="mt">${tcell(a,"tA")}<span class="nm">${esc(a)}</span><span class="vs">${r?r[0]+"-"+r[1]:"VS"}</span><span class="nm">${esc(b)}</span>${tcell(b,"tB")}</div>${sv&&sv.length?`<div class="ss">${forfeit(sv)?"FORFAIT de "+esc(forfeit(sv)===1?b:a)+" · ":""}${sv.map(x=>x[0]+"-"+x[1]).join(" · ")}</div>`:""}<div class="lieu">${esc(lieuShow(P,lieu))}</div>${alLine(P.id+i)}${dsLine(P.id,i)}`}))}${!PROTECTED.includes(P.id)&&isAdmin()?`<button class="btn alt wkdel" type="button" data-wkdel="${P.id}">${P.bar?"Supprimer ce barrage":"Supprimer cette semaine"}</button>`:""}<span class="mark"><img src="${LOGO}" alt="FRMVB"></span></div>`;
 const list=PROGS.filter(inComp).map(card).join("");
 return compBar()+weekBar(true)+progTools()+(list||`<div class="cd"><p class="help">${isBarView()?`Aucun barrage programmé en Week ${ew()}.${isAdmin()?" Utilisez « + Ajouter un barrage » pour le créer.":""}`:`Aucun programme pour ${COMPS.find(c=>c.lg===curComp()).titre} cette semaine.${isAdmin()?" Utilisez « + Ajouter une semaine (Week) » pour le créer.":""}`}</p></div>`)+`<p class="help ctr">Demandes de changement d'horaire ou de lieu (clubs et associations) : <a href="https://forms.gle/1ApVMr3RakeiN5cY9" target="_blank" rel="noopener">formulaire</a>. Les résultats sont à envoyer dans le groupe WhatsApp « Arbitrage Volleyball », avec le <a href="https://forms.gle/QxgCp6JsbVrWNuqm6" target="_blank" rel="noopener">formulaire des résultats</a>.</p>`;
@@ -3688,7 +3687,7 @@ const CO=COMPS.map(c=>[c.lg,c.titre]),click=(sel)=>{const b=document.querySelect
 const goInact=re=>setTimeout(()=>{const r=document.getElementById(arAdminSafe()?"inact-a":"inact-m");if(!r)return;const c=[...r.querySelectorAll(".cd")].find(x=>{const h=x.querySelector("h3");return h&&re.test(h.textContent)});if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60);
 const INACT=go=>[["Indisponibles ce week-end",()=>{go();goInact(/week-end/i)}],["Indisponibles 2026-2027",()=>{go();goInact(/2026-2027/)}],["Arbitres retirés",()=>{go();goInact(/retir/i)}]];
 const CALS=(go,pre)=>CO.map(([k,t])=>[t,()=>{go();refreshProg();click(pre+' button[data-ccal="'+k+'"]')}]);
-const PROGS_=(go,pre)=>[["cdth","Coupe du Trône Hommes"],["cdtd","Coupe du Trône Dames"]].concat(CO,[["bar","Barrage"]]).map(([k,t])=>[t,()=>{go();refreshProg();click(pre+' button[data-csel="'+k+'"]')}]);
+const PROGS_=(go,pre)=>CO.concat([["bar","Barrage"]]).map(([k,t])=>[t,()=>{go();refreshProg();click(pre+' button[data-csel="'+k+'"]')}]);
 const RES=go=>[["Toutes les compétitions",()=>{RESLG="";go();refreshRes()}]].concat(CO.map(([k,t])=>[t,()=>{RESLG=k;go();refreshRes()}]));
 const STAT=[["Par fonction","fn"],["Par ville","ville"],["Fonction et ville","mix"],["Par grade","grade"],["Par indemnités","ind"]].map(([t,k])=>[t,()=>{page("stat");click('#sa-tabs button[data-sv="'+k+'"]')}]);
 const CFG=[
@@ -5977,39 +5976,6 @@ const t="Feuilles de match non reçues ("+L.length+") :\n"+L.map(m=>"• "+m.dat
 navigator.clipboard.writeText(t).then(()=>say("✓ Liste copiée : collez-la dans WhatsApp."),()=>say("Copie impossible sur ce navigateur."))}});
 setInterval(()=>{try{missPaint()}catch(_){}},4000);setInterval(loadPub,600000);
 loadPub().then(load).then(()=>{status();missPaint()});
-})();
-</script>
-<script>
-/* Coupe du Trône 2026-2027 : 1er tour, présentation « affiche de matchs » (gris : hommes, bleu ciel : dames) */
-(function(){
-const H=[["MAT","نادي المغرب التطواني","KAT","الكوكب الرياضي تطوان","11:00","Salle Tayeb Bakkali · Tétouan"],
-["ASHT","حمامة تطوان","AMVB","المضيق تموداباي","13:00","Salle Tayeb Bakkali · Tétouan"],
-["IRO","الاتحاد الرياضي الوزاني","ARMS","نهضة مرتيل","14:00","Salle couverte · Ouazzane"],
-["AVSM","أمل سيدي معروف","AJSS","الشباب الرياضي السطاتي","14:00","Salle Bouskoura · Casablanca"],
-["CODER","متعدد الرياضات الراشيدية","CAS","أوفوس","14:00","Salle couverte · Errachidia"]];
-const D=[["AUSA","الاتحاد الرياضي الودي","AVSM","أمل سيدي معروف","12:00","Terrain USO · Casablanca"],
-["JSS","الشباب الرياضي الصفريوي","IRO","الاتحاد الرياضي الوزاني","14:00","Salle couverte · Sefrou"],
-["KAT","الكوكب الرياضي تطوان","Report","","",""],
-["ECAC","النجم الرياضي البيضاوي","RCA","الرجاء الرياضي","17:00","Salle Aïn Chock · Casablanca"]];
-const logo=c=>c==="Report"?"":typeof shield==="function"?shield(c):"";
-const side=(c,n)=>'<div class="ct-s"><b>'+c+'</b><small dir="rtl" lang="ar">'+n+'</small></div>';
-const poster=(cls,title,L,note)=>'<div class="ct '+cls+'"><div class="ct-h"><h2>'+title+'</h2><p>Coupe du Trône · 1er tour</p><p>Dimanche 3 janvier 2027</p></div>'
-+L.map(m=>'<div class="ct-m">'+(m[4]?'<div class="ct-p">'+m[4]+'</div>':'')+'<div class="ct-r"><div class="ct-f">'+logo(m[0])+'</div>'+side(m[0],m[1])+'<div class="ct-x">VS</div>'+side(m[2],m[3])+'<div class="ct-f">'+logo(m[2])+'</div></div>'+(m[5]?'<div class="ct-v">● '+m[5]+'</div>':'')+'</div>').join("")
-+(note?'<p class="ct-n">'+note+'</p>':'')+'</div>';
-const css=document.createElement("style");
-css.textContent=".ct{--bg:#ebebeb;--shape:#d9dcde;--c:#5b6e78;--ink:#27353c;--head:#5b6e78;max-width:640px;margin:0 auto 1.4rem;padding:1.4rem .8rem;border-radius:14px;text-align:center;color:var(--ink);background:var(--bg)}"
-+".ct.d{--bg:#0095b0;--shape:#5ee0e6;--c:#06505f;--ink:#fff;--head:#fff}"
-+".ct-h{position:relative;margin-bottom:1rem}.ct-h h2{margin:0;font-size:2rem;text-transform:uppercase;letter-spacing:.02em;color:var(--head)}.ct-h p{margin:.15rem 0;font-weight:700;color:var(--ink)}"
-+".ct-h::before,.ct-h::after{content:'';position:absolute;top:0;width:28px;height:56px;background:var(--shape);border-radius:100% 0;opacity:.8}.ct-h::before{left:0}.ct-h::after{right:0;border-radius:0 100%}"
-+".ct-m{margin:1rem 0}.ct-p{font-weight:800;margin-bottom:.3rem}"
-+".ct-r{display:grid;grid-template-columns:3.2rem 1fr auto 1fr 3.2rem;align-items:stretch}"
-+".ct-f{background:#fff;display:flex;align-items:center;justify-content:center;min-height:3.2rem;overflow:hidden}.ct-f svg,.ct-f img{max-width:2.7rem;max-height:2.7rem}"
-+".ct-s{background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:.3rem;min-width:0}.ct-s b{font-size:1.15rem}.ct-s small{font-size:.75rem}"
-+".ct-x{background:#fff;color:#27353c;font-weight:900;display:flex;align-items:center;padding:0 .6rem}"
-+".ct-v{font-size:.8rem;margin-top:.35rem}.ct-n{font-weight:700}"
-+"@media(max-width:480px){.ct-r{grid-template-columns:2.4rem 1fr auto 1fr 2.4rem}.ct-f svg,.ct-f img{max-width:2rem;max-height:2rem}.ct-h h2{font-size:1.5rem}.ct-x{padding:0 .35rem}}";
-document.head.appendChild(css);
-window.cdtPoster=g=>g==="d"?poster("d","Matchs Dames",D):poster("h","Matchs Hommes",H,"Exempts : ACB et WAC");
 })();
 </script>
 </body>
