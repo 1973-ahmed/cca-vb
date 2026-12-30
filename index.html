@@ -3147,7 +3147,15 @@ function alSeed(){try{let l=JSON.parse(localStorage.getItem("al-v1")||"null");if
 if(add.length)localStorage.setItem("al-v1",JSON.stringify(l.concat(add)));localStorage.setItem("al-seed-v1",JSON.stringify(ALERTES.map(a=>a.ts)))}catch(_){}}
 var AL_SEEDED=false;
 function alList(){if(arAdminSafe()){if(!AL_SEEDED){AL_SEEDED=true;alSeed()}try{const l=JSON.parse(localStorage.getItem("al-v1")||"null");if(Array.isArray(l))return l}catch(_){}}return ALERTES}
-function alSave(L){try{localStorage.setItem("al-v1",JSON.stringify(L))}catch(_){}const k=pendGet();if(!k.some(x=>x.al)){k.push({k:"__al",al:true});pendSet(k)}pendShow();schedulePub();alBadge()}
+/* Alertes en direct : l'administrateur écrit alertes.json, les arbitres le relisent */
+let AL_PUT=Promise.resolve();
+function alLive(L){const c=ghCfg();if(!c.tok||!c.repo||!arAdminSafe())return;const body=JSON.stringify(L);
+AL_PUT=AL_PUT.then(async()=>{const u="https://api.github.com/repos/"+c.repo+"/contents/alertes.json",H={Authorization:"Bearer "+c.tok,Accept:"application/vnd.github+json"};
+const g=await fetch(u+"?ref="+encodeURIComponent(c.br),{headers:H,cache:"no-store"});if(!g.ok&&g.status!==404)throw new Error(g.status);const sha=g.ok?(await g.json()).sha:undefined;
+const r=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"Alertes",branch:c.br,sha,content:btoa(String.fromCharCode(...new TextEncoder().encode(body)))})});if(!r.ok)throw new Error(r.status)}).catch(()=>alert("Alerte non envoyée en direct. Utilisez « Publier »."))}
+async function alPull(){if(arAdminSafe())return;try{const r=await fetch("alertes.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const l=await r.json();if(!Array.isArray(l)||JSON.stringify(l)===JSON.stringify(ALERTES))return;ALERTES.splice(0,ALERTES.length,...l);alDraw();document.querySelectorAll(".me-al").forEach(d=>d.innerHTML=meAlBlock(curMe(),true))}catch(_){}}
+setTimeout(alPull,1500);setInterval(()=>{if(!document.hidden)alPull()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)alPull()});
+function alSave(L){alLive(L);try{localStorage.setItem("al-v1",JSON.stringify(L))}catch(_){}const k=pendGet();if(!k.some(x=>x.al)){k.push({k:"__al",al:true});pendSet(k)}pendShow();schedulePub();alBadge()}
 const alDt=d=>{const m=String(d||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
 const alLong=d=>{const t=alDt(d);if(!t)return String(d||"");const J=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];return J[t.getDay()]+" "+t.getDate()+" "+M[t.getMonth()]+" "+t.getFullYear()};
 const alSort=(x,y)=>((alDt(x.d)||0)-(alDt(y.d)||0))||String(x.t).localeCompare(String(y.t));
@@ -5507,7 +5515,7 @@ const archives='<div class="cd marc"><h3>Archives <span class="mealb" style="bac
 +(arc.length?arc.map(g=>{const rc=rcOf(g),sm=sum(g);return '<details class="arc"><summary><b>'+esc(g.P.sous)+'</b> · '+esc(g.P.titre)+' · '+esc(g.P.date)+' · '+g.its.length+' match'+(g.its.length>1?'s':'')+(sm?' · Frais : '+esc(fm(sm)):'')+(rc?' · '+rc+' reçu'+(rc>1?'s':''):'')+'</summary><div class="in">'
 +(rc>1?'<div class="imp"><button class="btn rcx" type="button" data-mrc="w:'+esc(g.k)+'">Exporter les reçus de la '+esc(g.P.sous)+' ('+rc+')</button></div>':'')
 +g.its.map((it,n)=>card(it,n)).join("")+'</div></details>'}).join(""):'<p class="help">Aucune désignation archivée pour le moment.</p>')+'</div>';
-return (window.jrMe?window.jrMe(a):"")+recent+archives;
+return '<div class="me-al">'+meAlBlock(a,true)+'</div>'+(window.jrMe?window.jrMe(a):"")+recent+archives;
 }
 async function saveFileRef(blob,name){
 const u=URL.createObjectURL(blob),a=document.createElement("a");
